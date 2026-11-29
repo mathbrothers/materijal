@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="sr-Latn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Od sečice do tangente · Mathbrotherhood</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#203343,transparent 50%),#0b131c;color:#f1f4ee;font:16px/1.45 "Segoe UI",sans-serif}main{max-width:1350px;margin:auto;padding:clamp(16px,3vw,44px)}header,footer,.controls,.legend,.top{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #42505b;padding-bottom:12px}header b{letter-spacing:.13em;font-size:13px}header span,footer,.muted{color:#aec0ca}h1{font:normal clamp(32px,4vw,60px)/1.05 Georgia;margin:22px 0}h1 i{color:#f3ca79}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px}.panel{background:#101e29;border:1px solid #344752;border-radius:18px;overflow:hidden}.graph{background:radial-gradient(ellipse at 45% 50%,#172f3b,#101c27 75%)}.legend{justify-content:flex-start;flex-wrap:wrap;padding:13px 20px;border-bottom:1px solid #31424e;font-size:14px}.legend span:before{content:"";display:inline-block;width:21px;border-top:3px solid;margin-right:6px;vertical-align:middle}.blue{color:#6fbfff}.gold{color:#f3ca79}.green{color:#6de5ad}.orange{color:#ffab77}svg{display:block;width:100%;height:auto}aside{padding:clamp(18px,2.4vw,34px)}h2{font:normal 26px Georgia;margin:0 0 20px}.metric{display:flex;justify-content:space-between;border-bottom:1px solid #344752;padding:10px 0;font:20px Georgia}.metric b,.result{font-variant-numeric:tabular-nums}.equation{display:flex;align-items:center;justify-content:center;gap:14px;margin:19px 0;font:clamp(24px,2.6vw,40px) Georgia}.frac{display:inline-grid;text-align:center;min-width:3.4em}.frac span:first-child{border-bottom:2px solid #afbdc5}.result{color:#91ccff}.limit{background:#222e32;border-left:3px solid #f3ca79;border-radius:4px;padding:12px 15px;min-height:78px}.limit strong{color:#f3ca79}.controls{flex-wrap:wrap;justify-content:flex-start;margin-top:14px;background:#14222e;border:1px solid #344752;padding:12px 16px;border-radius:14px}button,select{font:inherit;color:#e9f0ef;background:#203340;border:1px solid #49606d;border-radius:8px;padding:8px 12px;cursor:pointer}button:first-child{background:#b4e8dd;color:#122c29;font-weight:650}input{accent-color:#83dbcb;width:100%;cursor:pointer}.slider{flex:1;min-width:130px}footer{margin-top:12px;font-size:12px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd990}svg text{font-family:"Segoe UI",sans-serif}.tag{paint-order:stroke;stroke:#12222d;stroke-width:5;stroke-linejoin:round;font-weight:600}@media(max-width:800px){.layout{grid-template-columns:1fr}.controls{gap:8px}h1{margin:16px 0}aside{padding:18px}.metric{padding:5px 0}}
+</style><main><header><b>MATHBROTHERHOOD</b><span>Matematička analiza · Prvi izvod</span></header>
+<h1>Od sečice <i>do tangente</i></h1><div class="layout"><section class="panel graph"><div class="legend"><span style="color:#e5f0ec">y = x²</span><span class="blue">Sečica AB</span><span class="gold" id="tleg" hidden>Tangenta u A</span></div><svg id="plot" viewBox="0 0 720 455" role="img" aria-label="Parabola, sečica kroz A i B i trougao priraštaja"><defs><clipPath id="clip"><rect x="44" y="12" width="656" height="415"/></clipPath></defs><g id="grid"></g><g clip-path="url(#clip)"><path id="curve" fill="none" stroke="#e5f0ec" stroke-width="3"/><path id="area" fill="#60c2eb" opacity=".12"/><path id="sec" stroke="#68bcff" stroke-width="3"/><path id="tan" stroke="#ffce70" stroke-width="3" stroke-dasharray="10 7"/><path id="dx" stroke="#6de5ad" stroke-width="4"/><path id="dy" stroke="#ffab77" stroke-width="4"/></g><g id="marks"></g></svg></section>
+<aside class="panel"><h2>Koeficijent pravca sečice</h2><div class="metric"><span class="green">Δx = h</span><b class="green" id="hx"></b></div><div class="metric"><span class="orange">Δy = f(1+h) − f(1)</span><b class="orange" id="hy"></b></div><div class="equation"><i>k =</i><span class="frac"><span class="orange" id="num"></span><span class="green" id="den"></span></span><span>=</span><b class="result" id="slope"></b></div><div class="limit" id="note"></div></aside></div>
+<div class="controls"><button id="play"></button><button id="reset">↺ Ponovi</button><label class="slider">Položaj tačke B<input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tok približavanja tačke B"></label><select id="side" aria-label="Smer prilaska"><option value="1">Prilaz zdesna</option><option value="-1">Prilaz sleva</option></select><button id="full">Ceo ekran</button></div><footer><span>Mathbrotherhood Powered by ChatGPT</span><span>Razmak · pauza / nastavak</span></footer></main>
+<script>
+const el=id=>document.getElementById(id);
+const X=x=>44+(x+.8)*656/3.25,Y=y=>427-(y+.65)*415/5.1;
+const point=(x,y)=>X(x)+' '+Y(y);
+const line=(x,y,u,v)=>'M '+point(x,y)+' L '+point(u,v);
+const fmt=n=>Number(n.toFixed(4)).toLocaleString('sr-Latn',{maximumFractionDigits:4});
+const path=(id,d)=>el(id).setAttribute('d',d);
+let grid='';
+for(let i=-2;i<=9;i++){let x=i/2,y=i/2;
+if(X(x)>=44&&X(x)<=700){grid+='<path d="M '+X(x)+' 12 V427" stroke="'+(i?'#2a404b':'#81939c')+'"/>';if(i%2===0)grid+='<text x="'+(X(x)+5)+'" y="'+(Y(0)+19)+'" fill="#acc0c7">'+fmt(x)+'</text>'}
+if(Y(y)>=12&&Y(y)<=427){grid+='<path d="M44 '+Y(y)+' H700" stroke="'+(i?'#2a404b':'#81939c')+'"/>';if(i>0&&i%2===0)grid+='<text x="'+(X(0)-19)+'" y="'+(Y(y)+4)+'" fill="#acc0c7">'+fmt(y)+'</text>'}}
+el('grid').innerHTML=grid+'<text x="690" y="'+(Y(0)-8)+'" fill="#c8d9df">x</text><text x="'+(X(0)+8)+'" y="25" fill="#c8d9df">y</text>';
+let curve='';for(let i=0;i<=400;i++){const x=-.8+3.25*i/400;curve+=(i?' L ':'M ')+point(x,x*x)}path('curve',curve);
+path('tan',line(-.8,-2.6,2.45,3.9));
+let progress=0,running=true,last=null;
+function draw(){
+const sign=Number(el('side').value),h=sign*(.01+.99*(1-progress)**2),b=1+h,y=b*b,k=2+h,end=progress===1;
+path('sec',line(-.8,1-1.8*k,2.45,1+1.45*k));
+path('area',line(1,1,b,1)+' L '+point(b,y)+' Z');path('dx',line(1,1,b,1));path('dy',line(b,1,b,y));
+el('tan').style.visibility=end?'visible':'hidden';el('tleg').hidden=!end;
+function mark(x,y,label,color,ox,oy){return '<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="5" fill="'+color+'"/><text class="tag" x="'+(X(x)+ox)+'" y="'+(Y(y)+oy)+'" font-size="17" fill="'+color+'">'+label+'</text>'}
+el('marks').innerHTML=mark(1,1,'A(1, 1)','#ffda88',8,26)+mark(b,y,'B','#80caff',-17,-12);
+for(const id of ['hx','den'])el(id).textContent=fmt(h);
+for(const id of ['hy','num'])el(id).textContent=fmt(h*k);
+el('slope').textContent=fmt(k);el('scrub').value=Math.round(progress*1000);
+const note=end?'<strong>Izvod u tački A je tačno 2.</strong><br>Za h ≠ 0 važi Δy/Δx = (2h + h²)/h = 2 + h. Kad h → 0, nagib sečice teži broju 2. Tangenta je y = 2x − 1.':'<strong>Prati tačku B.</strong><br>Kako se menja nagib plave prave dok se B približava tački A?';
+if(el('note').innerHTML!==note)el('note').innerHTML=note;
+el('play').textContent=running?'Ⅱ Pauza':end?'▶ Ponovi':'▶ Nastavi';
+}
+function restart(){progress=0;running=true;last=null;draw()}
+function toggle(){if(progress===1)return restart();running=!running;last=null;draw()}
+function frame(now){if(running){if(last!==null)progress=Math.min(1,progress+Math.min(now-last,100)/11000);if(progress===1)running=false;draw()}last=now;requestAnimationFrame(frame)}
+el('play').onclick=toggle;el('reset').onclick=restart;el('side').onchange=restart;
+el('scrub').oninput=e=>{running=false;progress=e.target.value/1000;draw()};
+el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','BUTTON','SELECT'].includes(e.target.tagName)){e.preventDefault();toggle()}});
+draw();requestAnimationFrame(frame);
+</script></html>
