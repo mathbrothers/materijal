@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="sr-Latn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blatt 6 · Diferencijalne jednačine</title>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:860px;padding:24px;color:#172b33;background:#fafafa;font:18px/1.55 Georgia,serif}h1,h2,h3{line-height:1.2}h2{margin-top:2em}section{padding:15px 22px;margin:12px 0;border-radius:8px;border-left:5px solid #4884ad;background:#edf6fc;overflow-x:auto}section h3{margin:0 0 10px}.idea{background:#f1effc;border-color:#7160a8}.sol{background:#eff8f1;border-color:#46825e}.ans{background:#174c3b;color:white;border-color:#80b99c}footer{margin:48px 0;color:#52666c}a{color:#24546e}mjx-container[display]{overflow-x:auto;overflow-y:hidden;padding:3px}</style>
+<header>Höhere Mathematik 3 · Wintersemester 2026/27 · Blatt 6<h1>Diferencijalne jednačine trećeg reda</h1><nav><a href="#z16">Zadatak 16</a> · <a href="#z17">Zadatak 17</a> · <a href="#z18">Zadatak 18</a></nav></header>
+<h2 id="z16">16. Tri realna korena</h2><section><h3>Zadatak</h3>Za \(y'''-2y''-y'+2y=0\) odrediti karakteristični polinom, \(p(2)\), fundamentalni sistem i sva rešenja. Zatim rešiti početni problem sa \(y(0)=3,\ y'(0)=2,\ y''(0)=6\).</section>
+<section class="idea"><h3>Ideja</h3>Probamo \(y=e^{rx}\). Svakim diferenciranjem pojavljuje se još jedan faktor \(r\). Kada jednačinu podelimo sa \(e^{rx}\), ostaje polinom po \(r\).</section>
+<section class="sol"><h3>(a) Karakteristični polinom</h3>\[p(r)=r^3-2r^2-r+2=r^2(r-2)-(r-2)=(r-2)(r-1)(r+1).\]Prema tome, \(p(2)=0\).
+<h3>(b) Fundamentalni sistem</h3>Tri različita realna korena \(1,-1,2\) daju tri linearno nezavisna rešenja \(e^x,e^{-x},e^{2x}\). Opšte rešenje je \[y=Ae^x+Be^{-x}+Ce^{2x}.\]
+<h3>(c) Početni uslovi</h3>\[y'=Ae^x-Be^{-x}+2Ce^{2x},\qquad y''=Ae^x+Be^{-x}+4Ce^{2x}.\]
+Za \(x=0\) sva tri eksponencijalna faktora jednaka su jedinici, pa dobijamo
+\[\begin{aligned}A+B+C&=3,\\ A-B+2C&=2,\\ A+B+4C&=6.\end{aligned}\]
+Oduzimanjem prve jednačine od treće sledi \(3C=3\). Za \(C=1\) prve dve daju \(A+B=2\) i \(A-B=0\), dakle \(A=B=1\).</section>
+<section class="ans"><strong>Rešenje početnog problema</strong>\[y=e^x+e^{-x}+e^{2x}.\]</section>
+<h2 id="z17">17. Koje trojke čine fundamentalni sistem?</h2><section><h3>Zadatak</h3>Na intervalu \(x&lt;1\) data je jednačina \[(x-1)y'''-xy''+y'=0.\]Proveriti da su \(f_1=1,\ f_2=x^2,\ f_3=e^x,\ f_4=2e^x-x^2\) rešenja. Ispitati trojke iz dela (b) i zadati početni problem u nuli čije je rešenje \(f_4\).</section>
+<section class="idea"><h3>Ideja</h3>Na celom intervalu možemo podeliti jednačinu sa \(x-1\). Koeficijenti su tada neprekidni, pa prostor rešenja ima dimenziju tri. Čim nađemo tri linearno nezavisna rešenja, imamo bazu tog prostora.</section>
+<section class="sol"><h3>(a) Provera uvrštavanjem</h3>Označimo levu stranu jednačine sa \(L[y]\). Za konstantu su svi izvodi nula, pa je \(L[1]=0\). Za \(x^2\) redom dobijamo izvode \(2x,2,0\), pa je \(L[x^2]=-2x+2x=0\). Za \(e^x\) sva tri izvoda jednaka su \(e^x\), pa je
+\[L[e^x]=[(x-1)-x+1]e^x=0.\]
+Četvrta funkcija je \(f_4=2f_3-f_2\). Iz linearnosti sledi \(L[f_4]=2L[f_3]-L[f_2]=0\).
+<h3>(b) Tri predložene trojke</h3>
+<p><b>\((f_1,f_2,f_3)\) — da.</b> Kolone Vronskijeve matrice čine funkcije i njihovi izvodi do drugog reda. U nuli dobijamo
+\[W(0)=\begin{vmatrix}1&0&1\\0&0&1\\0&2&1\end{vmatrix}=-2\ne0.\]</p>
+<p><b>\((f_1,f_2,f_4)\) — da.</b> U prethodnoj determinanti treća kolona postaje \(2K_3-K_2\). Deo sa dve iste kolone ima determinantu nula, pa je nova determinanta \(2W(0)=-4\ne0\).</p>
+<p><b>\((f_2,f_3,f_4)\) — ne.</b> Jednakost \(f_2-2f_3+f_4=0\) već daje netrivijalnu linearnu vezu.</p>
+<h3>(c) Početni problem za četvrto rešenje</h3>Iz \(f_4'=2e^x-2x\) i \(f_4''=2e^x-2\) čitamo početne vrednosti.</section>
+<section class="ans"><strong>Traženi početni problem</strong>\[(x-1)y'''-xy''+y'=0,\qquad y(0)=2,\quad y'(0)=2,\quad y''(0)=0.\]Njegovo jedinstveno rešenje na \((-\infty,1)\) jeste \(y=2e^x-x^2\).</section>
+<h2 id="z18">18. Konjugovani kompleksni koreni</h2><section><h3>Zadatak</h3>Za \(y'''-y''+3y'+5y=0\) odrediti \(p(-1)\) i sve korene karakterističnog polinoma. Proveriti rešenja \(f_1=e^{-x},\ f_2=e^x\cos 2x,\ f_3=e^x\sin 2x\), ispitati njihovu nezavisnost pomoću Vronskijeve matrice i naći sva realna rešenja.</section>
+<section class="idea"><h3>Ideja</h3>Iz jednog kompleksnog rešenja dobijamo dva realna. Realni deo daje kosinus, a imaginarni sinus. Za proveru nezavisnosti dovoljno je izračunati Vronskijevu determinantu u jednoj tački.</section>
+<section class="sol"><h3>(a) Nule karakterističnog polinoma</h3>\[p(r)=r^3-r^2+3r+5,\qquad p(-1)=-1-1-3+5=0.\]
+Izdvajanjem faktora \(r+1\) dobijamo
+\[p(r)=(r+1)(r^2-2r+5)=(r+1)((r-1)^2+4).\]
+Koreni su \(-1,\ 1+2i,\ 1-2i\). Samo prvi je realan.
+<h3>(b) Provera sva tri rešenja</h3>Za operator \(L[y]=y'''-y''+3y'+5y\) važi \(L[e^{rx}]=p(r)e^{rx}\). Za \(r=-1\) sledi \(L[f_1]=0\). Za \(r=1+2i\) Ojlerova formula daje
+\[e^{(1+2i)x}=e^x\cos 2x+i e^x\sin 2x=f_2+i f_3.\]
+Kako su koeficijenti operatora realni, \(0=L[f_2+i f_3]=L[f_2]+iL[f_3]\). Izjednačavanjem realnih i imaginarnih delova sledi \(L[f_2]=L[f_3]=0\).
+<h3>(c) Vronskijeva matrica</h3>Označimo \(c=\cos 2x,\ s=\sin 2x\). Primenom pravila za izvod proizvoda dobijamo
+\[\begin{aligned}f_2'&=e^x(c-2s), &f_3'&=e^x(s+2c),\\ f_2''&=e^x(-3c-4s), &f_3''&=e^x(4c-3s).\end{aligned}\]
+Za \(x=0\) je \(c=1,\ s=0\), pa funkcije, prve i druge izvode upisujemo po redovima:
+\[W(0)=\begin{vmatrix}1&1&0\\-1&1&2\\1&-3&4\end{vmatrix}=(4+6)-(-4-2)=16.\]
+Pošto je \(W(0)\ne0\), ova tri rešenja su linearno nezavisna i čine fundamentalni sistem jednačine trećeg reda.</section>
+<section class="ans"><strong>Sva realna rešenja</strong>\[y=C_1e^{-x}+e^x(C_2\cos 2x+C_3\sin 2x),\qquad C_1,C_2,C_3\in\mathbb R.\]</section>
+<footer>Mathbrotherhood Powered by ChatGPT</footer></html>
