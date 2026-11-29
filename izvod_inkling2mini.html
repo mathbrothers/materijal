@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kako od sečice dobijamo tangentu?</title>
+<style>
+  :root{ --green:#16a34a; --orange:#f97316; --gold:#d4af37; --ink:#111827; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,serif;background:#fffdf7;color:var(--ink);display:flex;justify-content:center;padding:18px}
+  .wrap{width:min(1180px,100%);display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(360px,.95fr);gap:20px;align-items:start}
+  h1{grid-column:1/-1;text-align:center;font-size:clamp(22px,3vw,34px);margin:0 0 4px;color:#1f2937}
+  .subtitle{grid-column:1/-1;text-align:center;color:#6b7280;margin:0 0 8px}
+  canvas{width:100%;height:auto;background:#fff;border:2px solid #e5e7eb;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  .panel{background:#ffffff;border:2px solid #e5e7eb;border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+  .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px dashed #e5e7eb;padding:9px 2px;font-size:clamp(18px,2vw,24px)}
+  .row:last-of-type{border-bottom:none}
+  .label{color:#374151}
+  .val{font-variant-numeric:tabular-nums;font-weight:700}
+  .orange{color:var(--orange)} .green{color:var(--green)} .gold{color:#a16207}
+  .fraction{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 2px}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05}
+  .num{color:var(--orange);font-weight:800;font-size:clamp(20px,2.4vw,30px)}
+  .bar{width:100%;min-width:120px;border-top:3px solid #111827;margin:5px 0}
+  .den{color:var(--green);font-weight:800;font-size:clamp(20px,2.4vw,30px)}
+  .result{font-size:clamp(24px,3vw,38px);font-weight:900;text-align:right}
+  .buttons{display:flex;gap:10px;margin-top:12px}
+  button{flex:1;border:none;border-radius:12px;padding:13px 14px;font-size:18px;font-weight:800;cursor:pointer;background:#111827;color:#fff;transition:transform .08s ease, background .2s}
+  button:hover{background:#374151} button:active{transform:scale(.97)}
+  #explain{display:none;margin-top:14px;border-top:3px solid var(--gold);padding-top:12px;font-size:clamp(16px,1.8vw,21px);line-height:1.45}
+  #explain.show{display:block}
+  .formula{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 11px;margin:8px 0;font-size:clamp(17px,2vw,23px);overflow-x:auto}
+  .goldline{color:#a16207;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kako od sečice dobijamo tangentu?</h1>
+  <p class="subtitle">f(x) = x², tačka A(1, 1) — nagib sečice teži f′(1).</p>
+
+  <canvas id="graph" width="640" height="560" aria-label="Grafik funkcije f(x)=x^2 sa sečicom i tangentama"></canvas>
+
+  <div class="panel">
+    <div class="row"><span class="label">Δx = h</span><span class="val green" id="dx">1,0000</span></div>
+    <div class="row"><span class="label">Δy = f(1+h) − f(1)</span><span class="val orange" id="dy">3,0000</span></div>
+
+    <div class="fraction">
+      <div class="frac">
+        <div class="num" id="num">3,0000</div>
+        <div class="bar"></div>
+        <div class="den" id="den">1,0000</div>
+      </div>
+      <div class="result">= <span id="k">3,0000</span></div>
+    </div>
+
+    <div class="buttons">
+      <button id="pauseBtn" type="button">Pauza</button>
+      <button id="restartBtn" type="button">Ponovi</button>
+    </div>
+
+    <div id="explain">
+      <p class="goldline">Zlatna tangenta: y = 2x − 1, nagib tačno 2.</p>
+      <div class="formula">Za h ≠ 0 važi: ((1+h)² − 1) / h = (2h + h²) / h = 2 + h.</div>
+      <div class="formula">Kad h → 0, nagib sečice teži broju 2. Zato je f′(1) = 2.</div>
+      <p style="margin:6px 0 0;color:#4b5563">Formula važi i za h &lt; 0, ali na grafu animiramo samo prilazak zdesna.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('graph');
+  const ctx = canvas.getContext('2d');
+  const dxEl = document.getElementById('dx'), dyEl = document.getElementById('dy');
+  const numEl = document.getElementById('num'), denEl = document.getElementById('den'), kEl = document.getElementById('k');
+  const explain = document.getElementById('explain');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const restartBtn = document.getElementById('restartBtn');
+
+  // Fixed coordinate system (axes never change)
+  const xMin = -0.15, xMax = 2.25, yMin = -0.35, yMax = 4.55;
+  const W = canvas.width, H = canvas.height;
+  const padL = 58, padR = 22, padT = 24, padB = 48;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  function X(x){ return padL + (x - xMin) / (xMax - xMin) * plotW; }
+  function Y(y){ return padT + (yMax - y) / (yMax - yMin) * plotH; }
+  const f = x => x * x;
+
+  let startTime = null, paused = false, pausedAt = 0, finalShown = false;
+  const DURATION = 10000; // ms
+  const H_START = 1.0, H_END = 0.01;
+
+  function fmt(v){
+    const a = Math.abs(v);
+    let d = a < 0.05 ? 4 : (a < 1 ? 3 : 2);
+    return v.toFixed(d).replace('.', ',');
+  }
+
+  function hFromProgress(t){
+    // slow near the end: derivative -> 0 as t -> 1
+    const u = 1 - t;
+    return H_END + (H_START - H_END) * u * u;
+  }
+
+  function drawAxes(){
+    ctx.clearRect(0,0,W,H);
+    // grid
+    ctx.strokeStyle = '#eef2f7'; ctx.lineWidth = 1;
+    for (let x = 0; x <= 2.25; x += 0.5){
+      ctx.beginPath(); ctx.moveTo(X(x), Y(yMin)); ctx.lineTo(X(x), Y(yMax)); ctx.stroke();
+    }
+    for (let y = 0; y <= 4.5; y += 0.5){
+      ctx.beginPath(); ctx.moveTo(X(xMin), Y(y)); ctx.lineTo(X(xMax), Y(y)); ctx.stroke();
+    }
+    // axes
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X(xMin), Y(0)); ctx.lineTo(X(xMax), Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), Y(yMin)); ctx.lineTo(X(0), Y(yMax)); ctx.stroke();
+    // ticks and labels
+    ctx.fillStyle = '#374151'; ctx.font = '13px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let x = 0; x <= 2; x += 0.5){
+      if (Math.abs(x) < 1e-9) continue;
+      ctx.fillText(String(x).replace('.', ','), X(x), Y(0) + 6);
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let y = 0; y <= 4.5; y += 1){
+      if (Math.abs(y) < 1e-9) continue;
+      ctx.fillText(String(y), X(0) - 8, Y(y));
+    }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.font = 'italic 15px Georgia';
+    ctx.fillText('x', X(xMax) - 4, Y(0) - 6);
+    ctx.save(); ctx.translate(X(0) + 8, Y(yMax) + 2); ctx.rotate(-Math.PI/2); ctx.textAlign='right'; ctx.fillText('y', 0, 0); ctx.restore();
+    // curve f(x)=x^2
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = 3; ctx.beginPath();
+    for (let px = padL; px <= W - padR; px += 2){
+      const x = xMin + (px - padL) / plotW * (xMax - xMin);
+      const y = f(x);
+      if (y < yMin || y > yMax) continue;
+      const py = Y(y);
+      px === padL ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  function lineThrough(p1, p2, color, width, dashed=false){
+    // extend across full plot by slope-intercept in data coords
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    if (Math.abs(dx) < 1e-12) return;
+    const k = dy / dx;
+    const yAtLeft = p1.y + k * (xMin - p1.x);
+    const yAtRight = p1.y + k * (xMax - p1.x);
+    ctx.save();
+    if (dashed) ctx.setLineDash([10, 7]);
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    ctx.moveTo(X(xMin), Y(yAtLeft)); ctx.lineTo(X(xMax), Y(yAtRight)); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTriangle(A, B, C){
+    // horizontal green A->C (Δx), vertical orange C->B (Δy)
+    ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#16a34a';
+    ctx.beginPath(); ctx.moveTo(X(A.x), Y(A.y)); ctx.lineTo(X(C.x), Y(C.y)); ctx.stroke();
+    ctx.strokeStyle = '#f97316';
+    ctx.beginPath(); ctx.moveTo(X(C.x), Y(C.y)); ctx.lineTo(X(B.x), Y(B.y)); ctx.stroke();
+    // right-angle marker at C
+    const s = 9;
+    ctx.strokeStyle = '#374151'; ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.moveTo(X(C.x) - (B.x > A.x ? s : -s), Y(C.y));
+    ctx.lineTo(X(C.x) - (B.x > A.x ? s : -s), Y(C.y) + (B.y > C.y ? -s : s));
+    ctx.lineTo(X(C.x), Y(C.y) + (B.y > C.y ? -s : s));
+    ctx.stroke();
+  }
+
+  function dot(p, color, r=6){
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  function label(text, p, dx, dy, color='#111827'){
+    ctx.font = 'bold 17px Georgia'; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, X(p.x) + dx, Y(p.y) + dy);
+  }
+
+  function drawFrame(h, showTangent=false){
+    const A = { x:1, y:1 };
+    const B = { x:1+h, y:f(1+h) };
+    const C = { x:1+h, y:1 };
+    drawAxes();
+
+    // secant line extended across graph (blue)
+    lineThrough(A, B, '#2563eb', 4);
+
+    if (showTangent){
+      // gold tangent y=2x-1 through A
+      ctx.save(); ctx.setLineDash([14,8]); ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 5;
+      const yL = 2*xMin - 1, yR = 2*xMax - 1;
+      ctx.beginPath(); ctx.moveTo(X(xMin), Y(yL)); ctx.lineTo(X(xMax), Y(yR)); ctx.stroke();
+      ctx.restore();
+    }
+
+    drawTriangle(A, B, C);
+
+    // points and labels with spacing when close
+    dot(A, '#111827', 6);
+    dot(B, '#2563eb', 7);
+    const dist = Math.hypot(X(B.x)-X(A.x), Y(B.y)-Y(A.y));
+    if (dist < 70){
+      label('A(1, 1)', A, -34, 26, '#111827');
+      label('B(1+h, (1+h)²)', B, 58, -22, '#2563eb');
+    } else {
+      label('A(1, 1)', A, -30, 24, '#111827');
+      label('B(1+h, (1+h)²)', B, 62, -18, '#2563eb');
+    }
+
+    // Δx / Δy labels on legs
+    ctx.font = 'bold 15px Georgia'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillStyle = '#16a34a';
+    ctx.fillText('Δx', (X(A.x)+X(C.x))/2, Y(1) - 6);
+    ctx.save(); ctx.translate(X(C.x) + 12, (Y(B.y)+Y(C.y))/2); ctx.rotate(-Math.PI/2);
+    ctx.fillStyle = '#f97316'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('Δy', 0, 0); ctx.restore();
+
+    if (showTangent){
+      ctx.font = 'bold 18px Georgia'; ctx.fillStyle = '#a16207'; ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText('y = 2x − 1, nagib tačno 2', X(0.05), Y(4.35));
+    }
+
+    // numeric panel
+    const dy = f(1+h) - 1;
+    const k = dy / h;
+    dxEl.textContent = fmt(h);
+    dyEl.textContent = fmt(dy);
+    numEl.textContent = fmt(dy);
+    denEl.textContent = fmt(h);
+    kEl.textContent = fmt(k);
+
+    if (showTangent){
+      explain.classList.add('show');
+    } else {
+      explain.classList.remove('show');
+    }
+  }
+
+  function frame(now){
+    if (startTime === null) startTime = now;
+    const tRaw = Math.min(1, (now - startTime) / DURATION);
+    const h = hFromProgress(tRaw);
+    const done = tRaw >= 1;
+    drawFrame(h, done);
+    if (done && !finalShown){ finalShown = true; paused = true; pauseBtn.textContent = 'Nastavi'; }
+    if (!paused && !done) requestAnimationFrame(frame);
+  }
+
+  function reset(){
+    startTime = null; paused = false; finalShown = false;
+    pauseBtn.textContent = 'Pauza'; explain.classList.remove('show');
+    drawFrame(H_START, false);
+    requestAnimationFrame(frame);
+  }
+
+  pauseBtn.addEventListener('click', () => {
+    if (finalShown && hFromProgress(1) === H_END){ /* keep final */ }
+    if (paused){
+      // resume: adjust startTime so current progress continues
+      const t = Math.min(1, (performance.now() - startTime) / DURATION);
+      paused = false;
+      startTime = performance.now() - t * DURATION;
+      pauseBtn.textContent = 'Pauza';
+      requestAnimationFrame(frame);
+    } else {
+      paused = true; pauseBtn.textContent = 'Nastavi';
+    }
+  });
+
+  restartBtn.addEventListener('click', reset);
+
+  // start automatically on open
+  drawFrame(H_START, false);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
