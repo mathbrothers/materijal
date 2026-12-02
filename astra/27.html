@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matematičko rešenje | Mathbrotherhood</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 19px;
+    }
+    h1 { color: #283e68; font-size: 36px; }
+    .card {
+      padding: 22px 28px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border-left: 6px solid;
+      overflow-x: auto;
+    }
+    .zadatak { background: #eef5ff; border-color: #5278bc; }
+    .ideja   { background: #f0edff; border-color: #7161b5; }
+    .resenje { background: #edf9ee; border-color: #398a50; }
+    .napomena{ background: #fff0f0; border-color: #c34b4b; }
+    .odgovor { background: #e1f4e5; border-color: #207543; }
+    footer { text-align: center; margin-top: 45px; color: #7a8190; font-size: 15px; }
+    table.zakon { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    table.zakon th, table.zakon td { border: 1px solid #b9c6d8; padding: 7px 10px; text-align: center; }
+    table.zakon th { background: #dce8f7; color: #283e68; }
+    @media (max-width: 640px) {
+      body { font-size: 16px; margin: 15px auto; padding: 12px; }
+      h1 { font-size: 27px; }
+      .card { padding: 16px 18px; }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Matematičko rešenje</h1>
+
+  <div class="card zadatak">
+    <h2>Zadatak</h2>
+    Deset kutlica numerisano je brojevima od \(1\) do \(10\). Na slučajan način bira se jedna po jedna kuglica (sa vraćajem, sve dok se ne izvuče kuglica sa brojem \(2\), ili dok se ne izvrši \(5\) izvlačenja). Neka slučajna promenljiva \(X\) predstavlja broj izvlačenja.
+    <ul>
+      <li>a) odrediti zakon verovatnoća slučajne promenljive \(X\);</li>
+      <li>b) odrediti očekivanje i disperziju za \(X\);</li>
+      <li>c) neka je \(Y = 3X + 1\). Odrediti očekivanje i disperziju za \(Y\);</li>
+      <li>d) odrediti \(P(Y \le E(Y))\).</li>
+    </ul>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    Svako izvlačenje je nezavisno (sa vraćajem), sa verovatnoćom uspeha \(p = \tfrac{1}{10}\) (izvući broj \(2\)) i neuspeha \(q = \tfrac{9}{10}\). Broj izvlačenja je ograničena geometrijska slučajna promenljiva: za \(k=1,\dots,4\), događaj \(X=k\) znači da su prva \(k-1\) izvlačenja bila neuspeh i da je na \(k\)-tom usledio uspeh; za \(k=5\) proces se završava posle 5 izvlačenja bez obzira na to šta se dogodilo na petom. Zatim se računaju \(E(X)\) i \(E(X^2)\), pa disperzija kao \(D(X)=E(X^2)-[E(X)]^2\). Za \(Y=3X+1\) koriste se svojstva očekivanja i disperzije: \(E(aX+b)=aE(X)+b\), \(D(aX+b)=a^2D(X)\).
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <p><strong>Postavka.</strong> Neka je \(p = P(\text{izvući }2) = \tfrac{1}{10}\), a \(q = 1-p = \tfrac{9}{10}\). Vrednosti su \(X \in \{1,2,3,4,5\}\).</p>
+
+    <h3>a) Zakon verovatnoća</h3>
+    Za \(k=1,2,3,4\): prva \(k-1\) izvlačenja su neuspeh (verovatnoća \(q^{\,k-1}\)) i na \(k\)-tom je usledio broj \(2\) (verovatnoća \(p\)):
+    \[ P(X=k) = q^{\,k-1} p. \]
+    Za \(k=5\) proces se završava posle 5 izvlačenja bez obzira na peto izvlačenje, pa je dovoljno da prva četiri budu neuspeh:
+    \[ P(X=5) = q^{4}. \]
+
+    <table class="zakon">
+      <tr><th>\(x_i\)</th><th>\(1\)</th><th>\(2\)</th><th>\(3\)</th><th>\(4\)</th><th>\(5\)</th></tr>
+      <tr><td>\(P(X=x_i)\)</td><td>\(\tfrac{1}{10}\)</td><td>\(\tfrac{9}{100}\)</td><td>\(\tfrac{81}{1000}\)</td><td>\(\tfrac{729}{10000}\)</td><td>\(\tfrac{6561}{10000}\)</td></tr>
+      <tr><td>decimalno</td><td>\(0.1\)</td><td>\(0.09\)</td><td>\(0.081\)</td><td>\(0.0729\)</td><td>\(0.6561\)</td></tr>
+    </table>
+
+    Provera: \(\tfrac{1000+900+810+729+6561}{10000} = \tfrac{10000}{10000}=1\). ✓
+
+    <h3>b) Očekivanje i disperzija za \(X\)</h3>
+    Koristimo \(E(X)=\sum_{k=1}^{5} k\,P(X=k)\):
+    \[ E(X) = 1\cdot\tfrac{1000}{10000}+2\cdot\tfrac{900}{10000}+3\cdot\tfrac{810}{10000}+4\cdot\tfrac{729}{10000}+5\cdot\tfrac{6561}{10000}. \]
+    \[ E(X) = \frac{1000+1800+2430+2916+32805}{10000} = \frac{40951}{10000} = 4.0951. \]
+
+    Za drugu momentnu vrednost:
+    \[ E(X^2) = \frac{1\cdot1000 + 4\cdot900 + 9\cdot810 + 16\cdot729 + 25\cdot6561}{10000} = \frac{187579}{10000} = 18.7579. \]
+
+    Disperzija:
+    \[ D(X) = E(X^2) - [E(X)]^2 = 18.7579 - (4.0951)^2. \]
+    \[ (4.0951)^2 = 16.76984401, \qquad D(X) = 18.7579 - 16.76984401 = 1.98805599 \approx 1.98806. \]
+
+    <h3>c) Očekivanje i disperzija za \(Y=3X+1\)</h3>
+    \[ E(Y) = 3E(X) + 1 = 3\cdot 4.0951 + 1 = 13.2853, \]
+    tačno: \(E(Y) = \tfrac{132853}{10000}\).
+
+    \[ D(Y) = 3^2 D(X) = 9 \cdot 1.98805599 = 17.89250391 \approx 17.8925. \]
+
+    <h3>d) Verovatnoća \(P(Y \le E(Y))\)</h3>
+    Pošto je \(Y=3X+1\) rastući linearni oblik, uslov \(Y \le E(Y)\) ekvivalentan je sa \(X \le E(X)\):
+    \[ 3X+1 \le 13.2853 \iff X \le \frac{12.2853}{3} = 4.0951. \]
+    Pošto je \(X\) celobrojna, to znači \(X \in \{1,2,3,4\}\):
+    \[ P(Y \le E(Y)) = P(X=1)+P(X=2)+P(X=3)+P(X=4). \]
+    \[ P(Y \le E(Y)) = \frac{1000+900+810+729}{10000} = \frac{3439}{10000} = 0.3439. \]
+
+    (Ekvivalentno: \(1 - P(X=5) = 1 - \tfrac{6561}{10000} = \tfrac{3439}{10000}\).)
+  </div>
+
+  <div class="card napomena">
+    <h2>Napomena</h2>
+    Ključno je da se za \(X=5\) ne množi sa verovatnoćom petog izvlačenja: proces se završava posle tačno 5 izvlačenja, pa je dovoljno da prva četiri budu neuspeh. Zato je \(P(X=5) = q^4\), a ne \(q^4 p\) ili slično. Takođe, uslov \(Y \le E(Y)\) se svodi na \(X \le E(X)\) jer linearni oblik sa pozitivnim koeficijentom čuva poređanje i pomera granicu tačno za odgovarajući iznos.
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <ul>
+      <li>a) \(P(X=1)=\tfrac{1}{10},\; P(X=2)=\tfrac{9}{100},\; P(X=3)=\tfrac{81}{1000},\; P(X=4)=\tfrac{729}{10000},\; P(X=5)=\tfrac{6561}{10000}\).</li>
+      <li>b) \(E(X) = \tfrac{40951}{10000} = 4.0951,\quad D(X) = \tfrac{198805599}{10^8} \approx 1.98806\).</li>
+      <li>c) \(E(Y) = 13.2853,\quad D(Y) = 9D(X) \approx 17.8925\) (tačno \(\tfrac{1789250391}{10^8}\)).</li>
+      <li>d) \(P(Y \le E(Y)) = \tfrac{3439}{10000} = 0.3439\).</li>
+    </ul>
+  </div>
+
+  <footer>Mathbrotherhood Powered by ChatGPT</footer>
+</body>
+</html>
