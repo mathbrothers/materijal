@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matematičko rešenje | Mathbrotherhood</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 19px;
+    }
+    h1 { color: #283e68; font-size: 36px; }
+    .card {
+      padding: 22px 28px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border-left: 6px solid;
+      overflow-x: auto;
+    }
+    .zadatak { background: #eef5ff; border-color: #5278bc; }
+    .ideja { background: #f0edff; border-color: #7161b5; }
+    .resenje { background: #edf9ee; border-color: #398a50; }
+    .napomena { background: #fff0f0; border-color: #c34b4b; }
+    .odgovor { background: #e1f4e5; border-color: #207543; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 17px; }
+    th, td { border: 1px solid #c9d2e0; padding: 6px 8px; text-align: center; }
+    th { background: rgba(40,62,104,.08); color: #283e68; }
+    footer { text-align: center; margin-top: 45px; color: #7a8190; font-size: 15px; }
+    @media (max-width: 700px) {
+      body { font-size: 16px; padding: 14px; margin: 18px auto; }
+      h1 { font-size: 27px; }
+      .card { padding: 16px 16px; }
+      table { font-size: 13px; }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Matematičko rešenje</h1>
+
+  <div class="card zadatak">
+    <h2>Zadatak</h2>
+    Iz kutije u kojoj je \(10\) kuglica, numerisanih od \(1\) do \(10\), odjednom se izvlače tri kuglice. Ako slučajna promenljiva \(X\) predstavlja najmanji broj na izvučenim kuglicama, odrediti:
+    <ul>
+      <li>a) zakon verovatnoća slučajne promenljive \(X\);</li>
+      <li>b) očekivanje i disperziju za \(X\);</li>
+      <li>c) \(P(X \le E(X))\);</li>
+      <li>d) verovatnoću da broj na bar jednoj izvučenoj kuglici ne bude manji od \(6\).</li>
+    </ul>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    Kuglice se izvlače istovremeno, pa su sve trojke različitih brojeva jednako verovatne. Ukupan broj ishoda je \(\binom{10}{3}=120\). Ako je najmanji broj jednak \(k\), onda preostale dve kuglice moraju biti iz skupa \(\{k+1,\dots,10\}\), koji ima \(10-k\) elemenata, pa ih možemo birati na \(\binom{10-k}{2}\) načina. Time se dobija zakon verovatnoća, a zatim i očekivanje i disperzija direktnim sabiranjem. Za deo d) koristi se komplementarna verovatnoća: „bar jedna kuglica \(\ge 6\)“ je suprotnost događaja „sve tri kuglice \(<6\)“.
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <p>Ukupan broj načina da se izaberu tri kuglice:</p>
+    \[
+      N=\binom{10}{3}=\frac{10\cdot9\cdot8}{3!}=120.
+    \]
+
+    <h3>a) Zakon verovatnoća</h3>
+    Najmanji broj može biti \(k=1,2,\dots,8\) (potrebne su još dve veće kuglice, pa je \(10-k\ge 2\)). Za fiksno \(k\):
+    \[
+      P(X=k)=\frac{\binom{10-k}{2}}{120}.
+    \]
+
+    <table>
+      <thead>
+        <tr><th>\(x_i\)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+      </thead>
+      <tbody>
+        <tr><th>\(P(X=x_i)\)</th>
+          <td>\(\frac{36}{120}=\frac{3}{10}\)</td>
+          <td>\(\frac{28}{120}=\frac{7}{30}\)</td>
+          <td>\(\frac{21}{120}=\frac{7}{40}\)</td>
+          <td>\(\frac{15}{120}=\frac18\)</td>
+          <td>\(\frac{10}{120}=\frac1{12}\)</td>
+          <td>\(\frac{6}{120}=\frac1{20}\)</td>
+          <td>\(\frac{3}{120}=\frac1{40}\)</td>
+          <td>\(\frac{1}{120}\)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    Provera: \(36+28+21+15+10+6+3+1=120\), pa je zbir verovatnoća jednak \(1\). ✓
+
+    <h3>b) Očekivanje i disperzija</h3>
+    \[
+      E(X)=\sum_{k=1}^{8} k\,P(X=k)
+      =\frac{1\cdot36+2\cdot28+3\cdot21+4\cdot15+5\cdot10+6\cdot6+7\cdot3+8\cdot1}{120}.
+    \]
+    Brojilac je:
+    \[
+      36+56+63+60+50+36+21+8=330,
+    \]
+    pa je
+    \[
+      E(X)=\frac{330}{120}=\frac{11}{4}=2.75.
+    \]
+
+    Drugi momenat:
+    \[
+      E(X^2)=\sum_{k=1}^{8} k^2 P(X=k)
+      =\frac{1\cdot36+4\cdot28+9\cdot21+16\cdot15+25\cdot10+36\cdot6+49\cdot3+64\cdot1}{120}.
+    \]
+    Brojilac je:
+    \[
+      36+112+189+240+250+216+147+64=1254,
+    \]
+    pa je
+    \[
+      E(X^2)=\frac{1254}{120}=\frac{209}{20}=10.45.
+    \]
+
+    Disperzija:
+    \[
+      D(X)=E(X^2)-[E(X)]^2
+      =\frac{209}{20}-\left(\frac{11}{4}\right)^2
+      =\frac{209}{20}-\frac{121}{16}.
+    \]
+    Zajednički imenilac je \(80\):
+    \[
+      D(X)=\frac{836}{80}-\frac{605}{80}=\frac{231}{80}\approx 2.8875.
+    \]
+    Standardna devijacija:
+    \[
+      \sigma_X=\sqrt{D(X)}=\sqrt{\frac{231}{80}}\approx 1.697.
+    \]
+
+    <h3>c) Verovatnoća \(P(X\le E(X))\)</h3>
+    Pošto je \(E(X)=\frac{11}{4}=2.75\), a \(X\) uzima samo celobrojne vrednosti, uslov \(X\le 2.75\) znači \(X\in\{1,2\}\). Zato:
+    \[
+      P(X\le E(X))=P(X=1)+P(X=2)
+      =\frac{36}{120}+\frac{28}{120}
+      =\frac{64}{120}
+      =\frac{8}{15}\approx 0.5333.
+    \]
+
+    <h3>d) Bar jedna kuglica ne manja od \(6\)</h3>
+    Tražimo verovatnoću da bar jedna izvučena kuglica ima broj \(\ge 6\). Koristimo komplement: sve tri kuglice imaju broj \(<6\), tj. pripadaju skupu \(\{1,2,3,4,5\}\) od \(5\) elemenata. Broj takvih trojki je
+    \[
+      \binom{5}{3}=10.
+    \]
+    Zato:
+    \[
+      P(\text{sve }<6)=\frac{10}{120}=\frac1{12},
+    \]
+    i
+    \[
+      P(\text{bar jedna }\ge 6)=1-\frac1{12}=\frac{11}{12}\approx 0.9167.
+    \]
+  </div>
+
+  <div class="card napomena">
+    <h2>Napomena</h2>
+    Kuglice se izvlače istovremeno, pa redosled nije bitan i svaka trojka različitih brojeva ima jednaku verovatnoću \(\frac1{120}\). U delu c) ključna je celobrojnost \(X\): granica \(E(X)=2.75\) ne pada na vrednost koju \(X\) može uzeti, pa se uslov prevodi u \(X\le 2\).
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <ul>
+      <li>a) \(P(X=k)=\dfrac{\binom{10-k}{2}}{120}\), za \(k=1,\dots,8\): \(\frac3{10},\frac7{30},\frac7{40},\frac18,\frac1{12},\frac1{20},\frac1{40},\frac1{120}\).</li>
+      <li>b) \(E(X)=\dfrac{11}{4}=2.75\); \(D(X)=\dfrac{231}{80}\approx 2.8875\) (\(\sigma_X\approx 1.697\)).</li>
+      <li>c) \(P(X\le E(X))=\dfrac{8}{15}\approx 0.5333\).</li>
+      <li>d) \(P(\text{bar jedna kuglica }\ge 6)=\dfrac{11}{12}\approx 0.9167\).</li>
+    </ul>
+  </div>
+
+  <footer>Mathbrotherhood Powered by ChatGPT</footer>
+</body>
+</html>
