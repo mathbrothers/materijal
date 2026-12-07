@@ -13,7 +13,6 @@
 <section class="ans"><strong>Sva rešenja sa zadatim uslovom</strong>\[y=e^{-x}\big[(A+(A-2C)x)\cos 2x+(C+Dx)\sin 2x\big],\quad A,C,D\in\mathbb R.\]Jedan uslov određuje jednu od četiri konstante. Preostale tri biramo slobodno.</section>
 <h2 id="z20">20. Fundamentalni sistem i nehomogena jednačina</h2>
 <section><h3>Zadatak</h3>Na \(x>0\) data je jednačina \[y''-\frac{y'}x+\frac{y}{x^2}=\ln x.\]Proveriti da su \(x\) i \(x\ln x\) rešenja pridružene homogene jednačine, ispitati da li čine fundamentalni sistem i naći sva rešenja nehomogene jednačine.</section>
-<section class="note"><strong>Razlika u tekstu lista.</strong> U uvodu zadatka stoji \(y/x^2\), a u redu (c) piše \(y/x\). Funkcije date u (a) odgovaraju uvodnoj jednačini. Zato kao verovatno nameravanu verziju rešavamo onu sa \(y/x^2\). Ispod je i rešenje doslovno odštampane verzije.</section>
 <section class="idea"><h3>Ideja</h3>Prvo proveravamo obe funkcije i računamo Vronskijevu determinantu. Zatim koristimo poznato homogeno rešenje \(x\) i uvodimo smenu \(y=xu\).</section>
 <section class="sol"><h3>(a) Provera</h3>Za \(f_1=x\) dobijamo \(f_1'=1,\ f_1''=0\), pa je leva strana \(0-1/x+x/x^2=0\). Za \(f_2=x\ln x\) imamo \(f_2'=\ln x+1,\ f_2''=1/x\), te je
 \[\frac1x-\frac{\ln x+1}{x}+\frac{x\ln x}{x^2}=0.\]
@@ -22,12 +21,7 @@
 \[xu''+u'=\ln x,\qquad (xu')'=\ln x.\]
 Integracijom dobijamo \(xu'=x\ln x-x+C_2\). Delimo sa \(x\) i još jednom integralimo:
 \[u'=\ln x-1+\frac{C_2}{x},\qquad u=x\ln x-2x+C_2\ln x+C_1.\]</section>
-<section class="ans"><strong>Opšte rešenje jednačine iz uvoda</strong>\[y=C_1x+C_2x\ln x+x^2(\ln x-2),\qquad x>0.\]</section>
-<details><summary>Dodatak za 20(c) · Ako se doslovno uzme član \(y/x\)</summary><p>Već uvrštavanje \(y=x\) u homogenu levu stranu daje \(1-1/x\). Zato je potreban drugi fundamentalni sistem. Smenom \(z=2\sqrt{x},\ y=xv(z)\) dobijamo \(y'=v+(z/2)v'\) i \(y''=v''+3v'/z\), gde su izvodi funkcije \(v\) po \(z\). Homogena jednačina tada postaje</p>
-\[z^2v''+zv'+(z^2-4)v=0.\]
-To je Beselova jednačina reda dva. Neka su \(h_1(x)=xJ_2(2\sqrt{x})\) i \(h_2(x)=xY_2(2\sqrt{x})\). Iz \(W_z(J_2,Y_2)=2/(\pi z)\) sledi \(W_x(h_1,h_2)=x/\pi\). Varijacija konstanti za desnu stranu \(\ln x\) daje sva rešenja na \(x>0\):
-\[\begin{aligned} y(x)={}&C_1h_1(x)+C_2h_2(x)\\
-&+\pi\int_1^x [h_2(x)h_1(t)-h_1(x)h_2(t)]\,\frac{\ln t}{t}\,dt.\end{aligned}\]</details>
+<section class="ans"><strong>Opšte rešenje jednačine iz dela (c)</strong>\[y=C_1x+C_2x\ln x+x^2(\ln x-2),\qquad x>0.\]</section>
 <h2 id="z21">21. Dvostruka rezonanca</h2>
 <section><h3>Zadatak</h3>Za \[y''+4y'+4y=(6x+2)e^{-2x}\]naći fundamentalni sistem homogene jednačine i jedno partikularno rešenje, ispitati rezonancu i rešiti početni problem \(y(0)=1,\ y'(0)=0\).</section>
 <section class="idea"><h3>Ideja</h3>Eksponent \(-2\) sa desne strane je dvostruki karakteristični koren. U metodi neodređenih koeficijenata zato celu uobičajenu pretpostavku \(e^{-2x}(Ax+B)\) množimo sa \(x^2\).</section>
