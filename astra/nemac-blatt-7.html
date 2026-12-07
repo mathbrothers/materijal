@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blatt 7 · Diferencijalne jednačine</title><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>*{box-sizing:border-box}body{max-width:880px;margin:auto;padding:24px;background:#fafafa;color:#20343c;font:18px/1.55 Georgia,serif}section,details{padding:16px 22px;margin:12px 0;border-radius:8px;border-left:5px solid #498bb2;background:#eef6fc}h2{margin-top:2em}h3{margin:0 0 .5em}p:last-child{margin-bottom:0}.idea{background:#f1effb;border-color:#7363ac}.sol{background:#edf7ef;border-color:#47815e}.ans{background:#174c39;color:white;border-color:#77b890}.note{background:#fff2ef;border-color:#b65345}a{color:#295774}summary{cursor:pointer;font-weight:bold}mjx-container[display]{overflow-x:auto;overflow-y:hidden;padding:4px}footer{margin:3em 0;color:#54686f}</style></head><body>
+<header>Höhere Mathematik 3 · Blatt 7<h1>Diferencijalne jednačine</h1><nav><a href="#z19">19. Dvostruki kompleksni koreni</a> · <a href="#z20">20. Promenljivi koeficijenti</a> · <a href="#z21">21. Rezonanca</a></nav></header>
+<h2 id="z19">19. Dvostruki kompleksni koreni</h2>
+<section><h3>Zadatak</h3>Za jednačinu \[y^{(4)}+4y'''+14y''+20y'+25y=0\]odrediti karakteristični polinom, njegove vrednosti u \(-1\pm2i\), rastav na linearne faktore, fundamentalni sistem i sva rešenja koja ispunjavaju \(y'(0)=0\).</section>
+<section class="idea"><h3>Ideja</h3>Par \(-1\pm2i\) upućuje na kvadratni faktor \((r+1)^2+4\). Njegov kvadrat daje ceo polinom.</section>
+<section class="sol"><h3>(a) Karakteristični polinom</h3>\[p(r)=r^4+4r^3+14r^2+20r+25=(r^2+2r+5)^2.\]Za \(r=-1\pm2i\) imamo \((r+1)^2=-4\), pa su \(p(-1-2i)=p(-1+2i)=0\). Rastav na linearne faktore je
+\[p(r)=(r+1-2i)^2(r+1+2i)^2.\]
+<h3>(b) Fundamentalni sistem</h3>Konjugovani par daje realna rešenja \(e^{-x}\cos 2x\) i \(e^{-x}\sin 2x\). Pošto oba korena imaju višestrukost dva, dobijamo još dva rešenja množenjem sa \(x\). Fundamentalni sistem čine
+\[e^{-x}\cos 2x,\quad xe^{-x}\cos 2x,\quad e^{-x}\sin 2x,\quad xe^{-x}\sin 2x.\]
+<h3>(c) Uslov u nuli</h3>Pišemo \(y=e^{-x}u\), gde je \(u=(A+Bx)\cos 2x+(C+Dx)\sin 2x\). Tada je \(y'=e^{-x}(u'-u)\). Kako su \(\cos0=1\) i \(\sin0=0\), sledi \(u(0)=A,\ u'(0)=B+2C\). Dakle, \(y'(0)=0\) daje \(B=A-2C\).</section>
+<section class="ans"><strong>Sva rešenja sa zadatim uslovom</strong>\[y=e^{-x}\big[(A+(A-2C)x)\cos 2x+(C+Dx)\sin 2x\big],\quad A,C,D\in\mathbb R.\]Jedan uslov određuje jednu od četiri konstante. Preostale tri biramo slobodno.</section>
+<h2 id="z20">20. Fundamentalni sistem i nehomogena jednačina</h2>
+<section><h3>Zadatak</h3>Na \(x>0\) data je jednačina \[y''-\frac{y'}x+\frac{y}{x^2}=\ln x.\]Proveriti da su \(x\) i \(x\ln x\) rešenja pridružene homogene jednačine, ispitati da li čine fundamentalni sistem i naći sva rešenja nehomogene jednačine.</section>
+<section class="note"><strong>Razlika u tekstu lista.</strong> U uvodu zadatka stoji \(y/x^2\), a u redu (c) piše \(y/x\). Funkcije date u (a) odgovaraju uvodnoj jednačini. Zato kao verovatno nameravanu verziju rešavamo onu sa \(y/x^2\). Ispod je i rešenje doslovno odštampane verzije.</section>
+<section class="idea"><h3>Ideja</h3>Prvo proveravamo obe funkcije i računamo Vronskijevu determinantu. Zatim koristimo poznato homogeno rešenje \(x\) i uvodimo smenu \(y=xu\).</section>
+<section class="sol"><h3>(a) Provera</h3>Za \(f_1=x\) dobijamo \(f_1'=1,\ f_1''=0\), pa je leva strana \(0-1/x+x/x^2=0\). Za \(f_2=x\ln x\) imamo \(f_2'=\ln x+1,\ f_2''=1/x\), te je
+\[\frac1x-\frac{\ln x+1}{x}+\frac{x\ln x}{x^2}=0.\]
+<h3>(b) Fundamentalni sistem</h3>\[W(x)=\begin{vmatrix}x&x\ln x\\1&\ln x+1\end{vmatrix}=x(\ln x+1)-x\ln x=x>0.\]Dva linearno nezavisna rešenja jednačine drugog reda čine fundamentalni sistem. Otuda \(y_h=C_1x+C_2x\ln x\).
+<h3>(c) Smena koja snižava red</h3>Iz \(y=xu\) slede \(y'=u+xu'\) i \(y''=2u'+xu''\). Posle zamene članovi sa \(u/x\) se ponište i ostaje
+\[xu''+u'=\ln x,\qquad (xu')'=\ln x.\]
+Integracijom dobijamo \(xu'=x\ln x-x+C_2\). Delimo sa \(x\) i još jednom integralimo:
+\[u'=\ln x-1+\frac{C_2}{x},\qquad u=x\ln x-2x+C_2\ln x+C_1.\]</section>
+<section class="ans"><strong>Opšte rešenje jednačine iz uvoda</strong>\[y=C_1x+C_2x\ln x+x^2(\ln x-2),\qquad x>0.\]</section>
+<details><summary>Dodatak za 20(c) · Ako se doslovno uzme član \(y/x\)</summary><p>Već uvrštavanje \(y=x\) u homogenu levu stranu daje \(1-1/x\). Zato je potreban drugi fundamentalni sistem. Smenom \(z=2\sqrt{x},\ y=xv(z)\) dobijamo \(y'=v+(z/2)v'\) i \(y''=v''+3v'/z\), gde su izvodi funkcije \(v\) po \(z\). Homogena jednačina tada postaje</p>
+\[z^2v''+zv'+(z^2-4)v=0.\]
+To je Beselova jednačina reda dva. Neka su \(h_1(x)=xJ_2(2\sqrt{x})\) i \(h_2(x)=xY_2(2\sqrt{x})\). Iz \(W_z(J_2,Y_2)=2/(\pi z)\) sledi \(W_x(h_1,h_2)=x/\pi\). Varijacija konstanti za desnu stranu \(\ln x\) daje sva rešenja na \(x>0\):
+\[\begin{aligned} y(x)={}&C_1h_1(x)+C_2h_2(x)\\
+&+\pi\int_1^x [h_2(x)h_1(t)-h_1(x)h_2(t)]\,\frac{\ln t}{t}\,dt.\end{aligned}\]</details>
+<h2 id="z21">21. Dvostruka rezonanca</h2>
+<section><h3>Zadatak</h3>Za \[y''+4y'+4y=(6x+2)e^{-2x}\]naći fundamentalni sistem homogene jednačine i jedno partikularno rešenje, ispitati rezonancu i rešiti početni problem \(y(0)=1,\ y'(0)=0\).</section>
+<section class="idea"><h3>Ideja</h3>Eksponent \(-2\) sa desne strane je dvostruki karakteristični koren. U metodi neodređenih koeficijenata zato celu uobičajenu pretpostavku \(e^{-2x}(Ax+B)\) množimo sa \(x^2\).</section>
+<section class="sol"><h3>(a) Homogena jednačina</h3>\[p(r)=r^2+4r+4=(r+2)^2.\]Fundamentalni sistem čine \(e^{-2x}\) i \(xe^{-2x}\), pa je \(y_h=e^{-2x}(C_1+C_2x)\).
+<h3>(b) Partikularno rešenje</h3>Zbog dvostruke rezonance stavljamo \(y_p=e^{-2x}u\), gde je \(u=x^2(Ax+B)\). Račun se skraćuje jer
+\[y_p'+2y_p=e^{-2x}u',\qquad (y_p'+2y_p)'+2(y_p'+2y_p)=e^{-2x}u''.\]
+Dakle, dovoljno je izjednačiti \(u''=6Ax+2B=6x+2\). Odavde su \(A=B=1\), pa je \(y_p=e^{-2x}(x^3+x^2)\).
+<h3>(c) Početni problem</h3>Opšte rešenje pišemo kao \(y=e^{-2x}P(x)\), gde je \(P=C_1+C_2x+x^2+x^3\). Iz \(y(0)=1\) sledi \(C_1=1\). Dalje je \(y'=e^{-2x}(P'-2P)\), pa \(y'(0)=C_2-2C_1=0\) daje \(C_2=2\).</section>
+<section class="ans"><strong>Jedinstveno rešenje početnog problema</strong>\[y=e^{-2x}(1+2x+x^2+x^3).\]</section>
+<footer>Mathbrotherhood Powered by ChatGPT</footer></body></html>
