@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<title>Let 3D — low-poly flight sim</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#8ec5ff;
+    font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+  canvas{display:block}
+  #hud{position:fixed;left:16px;top:14px;font-size:17px;line-height:1.45;
+    text-shadow:0 2px 4px rgba(0,0,0,.65);pointer-events:none}
+  #warn{color:#ffd24a;font-weight:700}
+  #target{margin-top:10px;display:flex;align-items:center;gap:8px}
+  #arrow{display:inline-block;font-size:26px;line-height:1;transition:transform .08s linear}
+  #bar{position:fixed;left:0;right:0;bottom:0;padding:8px 12px;text-align:center;font-size:15px;
+    background:linear-gradient(transparent,rgba(0,0,0,.55));text-shadow:0 1px 3px #000;pointer-events:none}
+  #msg{position:fixed;left:0;right:0;top:32%;text-align:center;font-size:40px;font-weight:800;
+    text-shadow:0 3px 10px rgba(0,0,0,.7);pointer-events:none}
+  #msg small{display:block;font-size:18px;font-weight:400;margin-top:8px}
+  #err{position:fixed;left:16px;bottom:46px;color:#ff9e9e;font-size:14px;white-space:pre-wrap;max-width:90%}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div>Brzina: <b id="spd">0</b> km/h</div>
+  <div>Visina iznad tla: <b id="alt">0</b> m</div>
+  <div>Gas: <b id="thr">0</b> %</div>
+  <div>Prošli obruči: <b id="rng">0 / 3</b></div>
+  <div id="warn">&nbsp;</div>
+  <div id="target"><span id="arrow">▲</span><span id="tgt">—</span></div>
+</div>
+
+<div id="msg"></div>
+<div id="err"></div>
+
+<div id="bar">
+  <b>W / S</b> gas &nbsp;·&nbsp; <b>↓</b> povuci palicu (nosa gore) &nbsp;·&nbsp; <b>↑</b> gurni palicu (nosa dole)
+  &nbsp;·&nbsp; <b>← / →</b> nagib &nbsp;·&nbsp; <b>Space</b> kočnica &nbsp;·&nbsp; <b>R</b> reset
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.addEventListener('error', function(e){
+  document.getElementById('err').textContent = 'GREŠKA: ' + e.message;
+});
+
+/* =========================================================
+   KOORDINATNI SISTEM
+   Pistа leži duž Z ose. Avion na startu ima nos ka +Z,
+   ubrzanje ide u +Z, kamera je iza (na -Z strani).
+   ========================================================= */
+const GROUND_Y = 1.7;     // y centra aviona na točkovima
+const RW_HALF  = 520;     // pista: z = -520..520
+const RW_WIDTH = 28;
+const START_Z  = -470;
+const V_ROTATE = 45;      // m/s (162 km/h) — odskakanje
+const STALL_V  = 32;
+const G = 9.81;
+
+/* ============================ SCENA ================================= */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8ec5ff);
+scene.fog = new THREE.Fog(0xa9d6ff, 1400, 5200);
+
+const camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, 0.5, 9000);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xd6ecff, 0x4d7a36, 0.9));
+const sun = new THREE.DirectionalLight(0xfff4d6, 0.85);
+sun.position.set(500, 800, -400);
+scene.add(sun);
+
+/* ============================ TEREN ================================= */
+const grass = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000),
+              new THREE.MeshLambertMaterial({color:0x5ea636}));
+grass.rotation.x = -Math.PI/2;
+scene.add(grass);
+
+const hillMat = new THREE.MeshPhongMaterial({color:0x3f7a3c, flatShading:true, shininess:0});
+for (let i=0;i<44;i++){
+  const a = (i/44)*Math.PI*2 + Math.random()*0.12;
+  const d = 2700 + Math.random()*900;
+  const h = 130 + Math.random()*280, r = 260 + Math.random()*380;
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), hillMat);
+  m.position.set(Math.sin(a)*d, h/2 - 10, Math.cos(a)*d);
+  scene.add(m);
+}
+
+const LAKE_X = -380, LAKE_Z = 1280;
+const lake = new THREE.Mesh(new THREE.CircleGeometry(340, 14),
+              new THREE.MeshPhongMaterial({color:0x2f74b5, shininess:90}));
+lake.rotation.x = -Math.PI/2;
+lake.position.set(LAKE_X, 0.2, LAKE_Z);
+scene.add(lake);
+
+/* ============================ PISTA ================================= */
+const whiteMat = new THREE.MeshLambertMaterial({color:0xf4f4f4});
+const asphalt = new THREE.Mesh(new THREE.BoxGeometry(RW_WIDTH, 0.3, RW_HALF*2),
+                 new THREE.MeshLambertMaterial({color:0x3b3b45}));
+asphalt.position.set(0, 0.16, 0);
+scene.add(asphalt);
+
+[-RW_WIDTH/2+1, RW_WIDTH/2-1].forEach(function(x){
+  const s = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, RW_HALF*2-6), whiteMat);
+  s.position.set(x, 0.34, 0); scene.add(s);
+});
+for (let z=-480; z<=480; z+=64){
+  const d = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 26), whiteMat);
+  d.position.set(0, 0.34, z); scene.add(d);
+}
+for (let e=-1; e<=1; e+=2){
+  for (let i=0;i<6;i++){
+    const k = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 26), whiteMat);
+    k.position.set(-10 + i*4, 0.34, e*(RW_HALF-22)); scene.add(k);
+  }
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(RW_WIDTH-4, 0.06, 2.0), whiteMat);
+  bar.position.set(0, 0.34, e*(RW_HALF-40)); scene.add(bar);
+}
+
+const tower = new THREE.Group();
+const tBase = new THREE.Mesh(new THREE.CylinderGeometry(6,8,22,8),
+              new THREE.MeshLambertMaterial({color:0xe2e2e2}));
+tBase.position.y = 11; tower.add(tBase);
+const tCab = new THREE.Mesh(new THREE.CylinderGeometry(9.5,9.5,7,8),
+              new THREE.MeshPhongMaterial({color:0x2b6ca3, shininess:80}));
+tCab.position.y = 26; tower.add(tCab);
+const tRoof = new THREE.Mesh(new THREE.ConeGeometry(11,5,8),
+              new THREE.MeshLambertMaterial({color:0xc0392b}));
+tRoof.position.y = 32; tower.add(tRoof);
+tower.position.set(58, 0, -260);
+scene.add(tower);
+
+const hangar = new THREE.Mesh(new THREE.BoxGeometry(46, 16, 34),
+                new THREE.MeshLambertMaterial({color:0xbfc7cf}));
+hangar.position.set(-62, 8, -180);
+scene.add(hangar);
+
+const trunkMat = new THREE.MeshLambertMaterial({color:0x5b3a1e});
+const leafMat  = new THREE.MeshLambertMaterial({color:0x2f6b2f});
+for (let i=0;i<160;i++){
+  const x = (Math.random()-0.5)*3200, z = (Math.random()-0.5)*3200;
+  if (Math.abs(x) < 70) continue;
+  if (Math.hypot(x-LAKE_X, z-LAKE_Z) < 380) continue;
+  const h = 10 + Math.random()*16;
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.8,1.2,h*0.35,5), trunkMat);
+  t.position.set(x, h*0.17, z); scene.add(t);
+  const l = new THREE.Mesh(new THREE.ConeGeometry(h*0.38, h, 6), leafMat);
+  l.position.set(x, h*0.72, z); scene.add(l);
+}
+
+const cloudMat = new THREE.MeshLambertMaterial({color:0xffffff});
+for (let i=0;i<16;i++){
+  const c = new THREE.Group();
+  for (let j=0;j<4;j++){
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(28+Math.random()*30, 0), cloudMat);
+    b.position.set((Math.random()-0.5)*100, (Math.random()-0.5)*16, (Math.random()-0.5)*100);
+    c.add(b);
+  }
+  c.position.set((Math.random()-0.5)*5200, 400+Math.random()*240, (Math.random()-0.5)*5200);
+  scene.add(c);
+}
+
+/* ============================ OBRUČI ================================= */
+const ringDefs = [
+  {x:0,    y:48, z:900,  ry:0},
+  {x:-380, y:72, z:1280, ry:Math.PI/2},
+  {x:-760, y:56, z:500,  ry:0}
+];
+const HOLE_R = 35;
+const rings = [];
+for (let i=0;i<ringDefs.length;i++){
+  const d = ringDefs[i];
+  const mat = new THREE.MeshPhongMaterial({color:0xffd24a, shininess:60});
+  const m = new THREE.Mesh(new THREE.TorusGeometry(HOLE_R, 5, 8, 26), mat);
+  m.position.set(d.x, d.y, d.z); m.rotation.y = d.ry; scene.add(m);
+  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,900,6,1,true),
+    new THREE.MeshBasicMaterial({color:0xffe27a, transparent:true, opacity:0.2, side:THREE.DoubleSide}));
+  beacon.position.set(d.x, 450, d.z);
+  scene.add(beacon);
+  rings.push({mesh:m, mat:mat, beacon:beacon, prev:null});
+}
+let ringsPassed = 0;
+
+function localZ(i, p){
+  const dx = p.x - ringDefs[i].x, dz = p.z - ringDefs[i].z;
+  const s = Math.sin(ringDefs[i].ry), c = Math.cos(ringDefs[i].ry);
+  return dx*s + dz*c;
+}
+function lateralDist(i, p){
+  const dx = p.x - ringDefs[i].x, dy = p.y - ringDefs[i].y, dz = p.z - ringDefs[i].z;
+  const s = Math.sin(ringDefs[i].ry), c = Math.cos(ringDefs[i].ry);
+  return Math.sqrt(Math.pow(dx*c - dz*s, 2) + dy*dy);
+}
+function paintRings(){
+  for (let i=0;i<rings.length;i++){
+    if (i < ringsPassed){ rings[i].mat.color.setHex(0x39d353); rings[i].mat.opacity = 1; rings[i].mat.transparent = false; }
+    else if (i === ringsPassed){ rings[i].mat.color.setHex(0xffd24a); rings[i].mat.opacity = 1; rings[i].mat.transparent = false; }
+    else { rings[i].mat.color.setHex(0x9c9260); rings[i].mat.opacity = 0.45; rings[i].mat.transparent = true; }
+    rings[i].beacon.visible = (i === ringsPassed);
+  }
+}
+
+/* ============================ AVION ================================= */
+function buildPlane(){
+  const g = new THREE.Group();
+  const red   = new THREE.MeshLambertMaterial({color:0xd62828});
+  const white = new THREE.MeshLambertMaterial({color:0xf2f2f2});
+  const dark  = new THREE.MeshLambertMaterial({color:0x2b2b2b});
+  const glass = new THREE.MeshPhongMaterial({color:0x7fd3ff, shininess:110, transparent:true, opacity:0.8});
+
+  const fuse = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 7), red);
+  g.add(fuse);
+
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.9, 8), dark);
+  nose.rotation.x = Math.PI/2; nose.position.z = 4.4; g.add(nose);
+
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 2.2), glass);
+  canopy.position.set(0, 0.95, 0.6); g.add(canopy);
+
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(13, 0.35, 2.7), white);
+  wing.position.set(0, 0.45, 0.4); g.add(wing);
+  for (let i=0;i<2;i++){
+    const x = i ? 6.2 : -6.2;
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.4, 2.7), red);
+    tip.position.set(x, 0.45, 0.4); g.add(tip);
+  }
+  const hs = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.3, 1.7), white);
+  hs.position.set(0, 0.6, -3.2); g.add(hs);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.3, 1.9), red);
+  fin.position.set(0, 1.7, -3.3); g.add(fin);
+
+  const prop = new THREE.Group();
+  prop.add(new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.4, 0.18), dark));
+  const spin = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.9, 8), dark);
+  spin.rotation.x = Math.PI/2; spin.position.z = 0.5; prop.add(spin);
+  prop.position.z = 5.3; g.add(prop);
+  g.userData.prop = prop;
+
+  const wheelGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.4, 8);
+  const pts = [[-1.7,0.9],[1.7,0.9],[0,3.1]];
+  for (let i=0;i<pts.length;i++){
+    const w = new THREE.Mesh(wheelGeo, dark);
+    w.rotation.z = Math.PI/2; w.position.set(pts[i][0], -1.2, pts[i][1]); g.add(w);
+    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.0, 0.16), dark);
+    strut.position.set(pts[i][0], -0.7, pts[i][1]); g.add(strut);
+  }
+  return g;
+}
+const plane = buildPlane();
+scene.add(plane);
+
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(4, 14),
+                 new THREE.MeshBasicMaterial({color:0x14320e, transparent:true, opacity:0.3}));
+shadow.rotation.x = -Math.PI/2;
+scene.add(shadow);
+
+/* ============================ STANJE ================================= */
+let throttle = 0, v = 0, onGround = true, crashed = false, won = false, yaw = 0;
+const keys = Object.create(null);
+
+const spdEl=document.getElementById('spd'), altEl=document.getElementById('alt'),
+      thrEl=document.getElementById('thr'), rngEl=document.getElementById('rng'),
+      warnEl=document.getElementById('warn'), arrowEl=document.getElementById('arrow'),
+      tgtEl=document.getElementById('tgt'), msgEl=document.getElementById('msg');
+
+function reset(){
+  v = 0; throttle = 0; onGround = true; crashed = false; won = false; yaw = 0;
+  ringsPassed = 0;
+  for (let i=0;i<rings.length;i++) rings[i].prev = null;
+  plane.position.set(0, GROUND_Y, START_Z);
+  plane.quaternion.set(0,0,0,1);
+  paintRings();
+  msgEl.innerHTML = '';
+  camInit = false;
+  updateCamera(0.016);
+  hud();
+}
+
+/* ============================ UNOS ================================== */
+const BLOCK = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
+window.addEventListener('keydown', function(e){
+  if (BLOCK.indexOf(e.code) >= 0) e.preventDefault();
+  keys[e.code] = true;
+  if (e.code === 'KeyR') reset();
+});
+window.addEventListener('keyup', function(e){ keys[e.code] = false; });
+window.addEventListener('blur', function(){ for (const k in keys) keys[k] = false; });
+window.addEventListener('resize', function(){
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ============================ FIZIKA ================================= */
+const X_AXIS = new THREE.Vector3(1,0,0);
+const Z_AXIS = new THREE.Vector3(0,0,1);
+const Y_AXIS = new THREE.Vector3(0,1,0);
+const fwd = new THREE.Vector3(), rightV = new THREE.Vector3();
+const qTmp = new THREE.Quaternion();
+
+function update(dt){
+  if (keys['KeyW']) throttle = Math.min(1, throttle + 0.5*dt);
+  if (keys['KeyS']) throttle = Math.max(0, throttle - 0.5*dt);
+
+  const pitchIn = (keys['ArrowDown']?1:0) - (keys['ArrowUp']?1:0);
+  const rollIn  = (keys['ArrowLeft']?1:0)  - (keys['ArrowRight']?1:0);
+  const brake   = !!keys['Space'];
+
+  fwd.set(0,0,1).applyQuaternion(plane.quaternion);
+
+  if (onGround && !crashed){
+    /* ---------- KOTRLJANJE / ZALET ---------- */
+    let a = throttle*4.0 - 0.25 - 0.0002*v*v;
+    if (Math.abs(plane.position.x) > RW_WIDTH/2) a -= 2.6;
+    if (brake && v > 0.05) a -= 7.0;
+    v = Math.max(0, Math.min(200, v + a*dt));
+
+    if (rollIn !== 0 && v > 0.3) yaw -= rollIn * (0.35/(1 + v/30)) * dt;
+    plane.quaternion.setFromEuler(new THREE.Euler(0, yaw, 0));
+    plane.position.y = GROUND_Y;
+    plane.position.addScaledVector(fwd, v*dt);
+
+    if (pitchIn > 0 && v >= V_ROTATE){
+      onGround = false;
+      plane.position.y = GROUND_Y + 0.2;
+    }
+  }
+  else if (!crashed){
+    /* ---------- LET ---------- */
+    let qPitch = 0, qRoll = 0;
+
+    if (pitchIn !== 0) qPitch = -pitchIn * 1.05 * dt;
+    else {
+      const pitch = Math.asin(Math.max(-1, Math.min(1, fwd.y)));
+      qPitch = Math.sign(pitch) * Math.min(Math.abs(pitch), 0.28*dt);
+    }
+    if (v < STALL_V) qPitch += 0.55*dt;
+
+    if (rollIn !== 0) qRoll = rollIn * 1.8 * dt;
+    else {
+      rightV.set(1,0,0).applyQuaternion(plane.quaternion);
+      const bank = Math.asin(Math.max(-1, Math.min(1, rightV.y)));
+      qRoll = -Math.sign(bank) * Math.min(Math.abs(bank), 0.55*dt);
+    }
+
+    plane.quaternion.multiply(qTmp.setFromAxisAngle(X_AXIS, qPitch));
+    plane.quaternion.multiply(qTmp.setFromAxisAngle(Z_AXIS, qRoll));
+    plane.quaternion.normalize();
+
+    fwd.set(0,0,1).applyQuaternion(plane.quaternion);
+    rightV.set(1,0,0).applyQuaternion(plane.quaternion);
+
+    const bank = rightV.y;
+    const omega = -2.2 * G * bank / Math.max(v, 22);
+    plane.quaternion.premultiply(qTmp.setFromAxisAngle(Y_AXIS, omega*dt));
+    plane.quaternion.normalize();
+    fwd.set(0,0,1).applyQuaternion(plane.quaternion);
+
+    let a = throttle*4.5 - 0.00025*v*v - G*fwd.y;
+    if (v < STALL_V) a -= 3.0;
+    v = Math.max(0, Math.min(200, v + a*dt));
+    plane.position.addScaledVector(fwd, v*dt);
+
+    /* ---------- DODIR TLA ---------- */
+    if (plane.position.y <= GROUND_Y){
+      rightV.set(1,0,0).applyQuaternion(plane.quaternion);
+      const vy = v*fwd.y;
+      const soft = (vy > -14) && (fwd.y > -0.35) && (Math.abs(rightV.y) < 0.6);
+      if (soft){
+        onGround = true;
+        plane.position.y = GROUND_Y;
+        yaw = Math.atan2(fwd.x, fwd.z);
+        plane.quaternion.setFromEuler(new THREE.Euler(0, yaw, 0));
+        v *= 0.985;
+      } else {
+        crashed = true; v = 0; throttle = 0;
+        msgEl.innerHTML = 'PAD!<small>Pritisni R za povratak na pistu</small>';
+      }
+    }
+  } else {
+    v = 0;
+  }
+
+  /* ---------- OBRUČI ---------- */
+  for (let i=0;i<rings.length;i++){
+    const lz = localZ(i, plane.position);
+    if (i === ringsPassed){
+      if (rings[i].prev !== null && rings[i].prev * lz < 0 && lateralDist(i, plane.position) < HOLE_R){
+        ringsPassed++;
+        paintRings();
+        if (ringsPassed < 3) msgEl.innerHTML = '<small>&nbsp;</small>';
+      }
+      rings[i].prev = lz;
+    }
+  }
+
+  /* ---------- KRAJ MISIJE ---------- */
+  if (!won && !crashed && ringsPassed === 3 && onGround && v < 1.0 && Math.abs(plane.position.x) < RW_WIDTH){
+    won = true;
+    msgEl.innerHTML = 'MISIJA OBLAVALA!<small>Pritisni R za novu vožnju</small>';
+  }
+
+  plane.userData.prop.rotation.z += (2 + throttle*45 + v*0.15) * dt;
+
+  shadow.position.set(plane.position.x, 0.5, plane.position.z);
+  const s = 1 + Math.max(0, plane.position.y - GROUND_Y)/70;
+  shadow.scale.set(s, s, 1);
+  shadow.material.opacity = Math.max(0, 0.32 - (plane.position.y - GROUND_Y)/900);
+
+  updateCamera(dt);
+  hud();
+}
+
+/* ============================ KAMERA ================================= */
+const camOffset = new THREE.Vector3(0, 4.0, -15);
+const camQ = new THREE.Quaternion(), camE = new THREE.Euler(0,0,0,'YXZ');
+const camPos = new THREE.Vector3(), lookTarget = new THREE.Vector3();
+let camInit = false;
+
+function updateCamera(dt){
+  fwd.set(0,0,1).applyQuaternion(plane.quaternion);
+  const y = Math.atan2(fwd.x, fwd.z);
+  const p = Math.max(-1.0, Math.min(1.0, Math.asin(Math.max(-1, Math.min(1, fwd.y)))));
+  camE.set(p, y, 0, 'YXZ');
+  camQ.setFromEuler(camE);
+  camPos.copy(camOffset).applyQuaternion(camQ).add(plane.position);
+  camPos.y = Math.max(camPos.y, 2.6);
+
+  if (!camInit){ camera.position.copy(camPos); camInit = true; }
+  else camera.position.lerp(camPos, 1 - Math.exp(-9*dt));
+
+  lookTarget.set(plane.position.x + fwd.x*45,
+                 plane.position.y + fwd.y*45 + 1.5,
+                 plane.position.z + fwd.z*45);
+  camera.lookAt(lookTarget);
+}
+
+/* ============================ HUD ==================================== */
+function hud(){
+  const agl = Math.max(0, plane.position.y - GROUND_Y);
+  spdEl.textContent = Math.round(v*3.6);
+  altEl.textContent = Math.round(agl);
+  thrEl.textContent = Math.round(throttle*100);
+  rngEl.textContent = ringsPassed + ' / 3';
+
+  let w = '';
+  if (crashed) w = 'RAZBILI SI SE — R';
+  else if (won) w = 'BRAVO!';
+  else if (!onGround && v < STALL_V) w = 'STALL — Spusti nos i dodaj gas!';
+  else if (onGround && v < V_ROTATE) w = 'Zalet: treba ' + Math.round(V_ROTATE*3.6) + ' km/h za polijetanje';
+  warnEl.innerHTML = w ? w : '&nbsp;';
+
+  if (ringsPassed < 3){
+    const d = ringDefs[ringsPassed];
+    const dx = d.x - plane.position.x, dz = d.z - plane.position.z;
+    const dist = Math.sqrt(dx*dx + dz*dz);
+    const bearing = Math.atan2(dx, dz);
+    let rel = bearing - yaw;
+    while (rel >  Math.PI) rel -= 2*Math.PI;
+    while (rel < -Math.PI) rel += 2*Math.PI;
+    arrowEl.style.display = 'inline-block';
+    arrowEl.style.transform = 'rotate(' + (rel*180/Math.PI).toFixed(1) + 'deg)';
+    tgtEl.textContent = 'Obruč ' + (ringsPassed+1) + ' — ' + Math.round(dist) + ' m';
+  } else {
+    arrowEl.style.display = 'none';
+    tgtEl.textContent = 'Sleti na pistu i zaustavi se';
+  }
+}
+
+/* ============================ PETLJA ================================= */
+reset();
+let last = performance.now();
+(function loop(){
+  requestAnimationFrame(loop);
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - last)/1000);
+  last = now;
+  update(dt);
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
