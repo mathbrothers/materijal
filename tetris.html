@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tetris | Mathbrotherhood</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.7;
+      font-size: 18px;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    h1 { color: #283e68; font-size: 34px; margin: 10px 0 4px; }
+    .sub { color: #6b7383; margin-bottom: 18px; }
+    .card {
+      padding: 18px 24px;
+      margin: 18px 0;
+      border-radius: 12px;
+      border-left: 6px solid #5278bc;
+      background: #eef5ff;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 22px; color: #283e68; }
+    .game {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .stage { position: relative; }
+    #board {
+      background: #10131c;
+      border-radius: 10px;
+      border: 4px solid #283e68;
+      display: block;
+      width: 300px;
+      height: 600px;
+      max-width: 88vw;
+      touch-action: none;
+    }
+    .panel { min-width: 210px; }
+    .box {
+      background: #fff;
+      border: 2px solid #d7deea;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .box .lbl { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #7a8190; }
+    .box .val { font-size: 28px; color: #207543; font-weight: bold; }
+    #next { background: #10131c; border-radius: 8px; display: block; width: 120px; height: 120px; margin-top: 6px; }
+    button {
+      font-family: Georgia, serif;
+      font-size: 17px;
+      padding: 10px 14px;
+      margin: 4px 4px 0 0;
+      border-radius: 8px;
+      border: 2px solid #5278bc;
+      background: #eef5ff;
+      color: #283e68;
+      cursor: pointer;
+    }
+    button:active { background: #d8e6ff; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(16, 19, 28, 0.82);
+      color: #fff;
+      border-radius: 10px;
+      font-size: 22px;
+      padding: 20px;
+    }
+    .overlay.show { display: flex; }
+    .pad { display: none; margin-top: 10px; }
+    .pad button { font-size: 20px; min-width: 64px; }
+    footer { text-align: center; margin-top: 40px; color: #7a8190; font-size: 15px; }
+    @media (max-width: 700px) {
+      .pad { display: block; }
+      #board { height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Tetris</h1>
+    <div class="sub">Kompletna igra u jednom HTML fajlu &mdash; bez ikakvih spoljnih biblioteka.</div>
+
+    <div class="card">
+      <h2>Uputstvo</h2>
+      <div><strong>&larr; / &rarr;</strong> &mdash; pomeranje levo/desno, <strong>&uarr;</strong> ili <strong>X</strong> &mdash; rotacija, <strong>&darr;</strong> &mdash; brže spuštanje, <strong>Space</strong> &mdash; trenutni pad, <strong>P</strong> &mdash; pauza, <strong>R</strong> &mdash; nova igra. Na telefonu koristi dugmad ispod table.</div>
+    </div>
+
+    <div class="game">
+      <div class="stage">
+        <canvas id="board" width="300" height="600"></canvas>
+        <div class="overlay" id="overlay"><span id="msg"></span></div>
+      </div>
+
+      <div class="panel">
+        <div class="box"><div class="lbl">Poeni</div><div class="val" id="score">0</div></div>
+        <div class="box"><div class="lbl">Linije</div><div class="val" id="lines">0</div></div>
+        <div class="box"><div class="lbl">Nivo</div><div class="val" id="level">1</div></div>
+        <div class="box"><div class="lbl">Rekord</div><div class="val" id="best">0</div></div>
+        <div class="box"><div class="lbl">Sledeće</div><canvas id="next" width="120" height="120"></canvas></div>
+        <div class="box">
+          <button id="btnStart">Nova igra</button>
+          <button id="btnPause">Pauza</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pad">
+      <button data-act="left">&#8592;</button>
+      <button data-act="rot">&#8635;</button>
+      <button data-act="right">&#8594;</button><br>
+      <button data-act="down">&#8595;</button>
+      <button data-act="drop">Pad</button>
+    </div>
+
+    <footer>Mathbrotherhood Powered by Inkling-2-Mini</footer>
+  </div>
+
+  <script>
+  (function () {
+    var COLS = 10, ROWS = 20, SIZE = 30;
+    var TYPES = ['I','J','L','O','S','T','Z'];
+    var SHAPES = {
+      I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+      J: [[1,0,0],[1,1,1],[0,0,0]],
+      L: [[0,0,1],[1,1,1],[0,0,0]],
+      O: [[1,1],[1,1]],
+      S: [[0,1,1],[1,1,0],[0,0,0]],
+      T: [[0,1,0],[1,1,1],[0,0,0]],
+      Z: [[1,1,0],[0,1,1],[0,0,0]]
+    };
+    var COLORS = {
+      I:'#4fc3f7', J:'#3f6fd8', L:'#f2a23a', O:'#f5d94b',
+      S:'#4bb86a', T:'#a96fd8', Z:'#e05a5a'
+    };
+    var POINTS = [0, 100, 300, 500, 800];
+
+    var cv = document.getElementById('board'), ctx = cv.getContext('2d');
+    var nv = document.getElementById('next'), nctx = nv.getContext('2d');
+    var elScore = document.getElementById('score'), elLines = document.getElementById('lines');
+    var elLevel = document.getElementById('level'), elBest = document.getElementById('best');
+    var overlay = document.getElementById('overlay'), msg = document.getElementById('msg');
+
+    var grid, cur, curType, cx, cy, score, lines, level, best, over, paused, started;
+    var dropAcc = 0, lastTime = 0;
+
+    best = parseInt(localStorage.getItem('tetrisBest') || '0', 10) || 0;
+
+    function emptyGrid() {
+      var g = [];
+      for (var r = 0; r < ROWS; r++) g.push(new Array(COLS).fill(null));
+      return g;
+    }
+
+    function collides(m, x, y) {
+      for (var r = 0; r < m.length; r++) {
+        for (var c = 0; c < m.length; c++) {
+          if (!m[r][c]) continue;
+          var gx = x + c, gy = y + r;
+          if (gx < 0 || gx >= COLS || gy >= ROWS) return true;
+          if (gy >= 0 && grid[gy][gx]) return true;
+        }
+      }
+      return false;
+    }
+
+    function spawn() {
+      curType = TYPES[Math.floor(Math.random() * TYPES.length)];
+      cur = SHAPES[curType].map(function (row) { return row.slice(); });
+      cx = Math.floor((COLS - cur.length) / 2);
+      cy = 0;
+      if (collides(cur, cx, cy)) {
+        over = true;
+        if (score > best) { best = score; localStorage.setItem('tetrisBest', String(best)); }
+        showOverlay('Kraj igre<br>Poeni: ' + score + '<br><small>Pritisni R za novu igru</small>');
+      }
+      drawNext();
+    }
+
+    function rotateCW(m) {
+      var n = m.length, res = [];
+      for (var i = 0; i < n; i++) res.push(new Array(n).fill(0));
+      for (var r = 0; r < n; r++)
+        for (var c = 0; c < n; c++)
+          res[c][n - 1 - r] = m[r][c];
+      return res;
+    }
+
+    function tryRotate() {
+      var rot = rotateCW(cur);
+      var kicks = [0, -1, 1, -2, 2];
+      for (var i = 0; i < kicks.length; i++) {
+        if (!collides(rot, cx + kicks[i], cy)) { cur = rot; cx += kicks[i]; return; }
+      }
+    }
+
+    function move(dx) { if (!collides(cur, cx + dx, cy)) cx += dx; }
+
+    function softDrop() {
+      if (!collides(cur, cx, cy + 1)) { cy++; dropAcc = 0; return true; }
+      return false;
+    }
+
+    function hardDrop() {
+      while (softDrop()) {}
+      lock();
+    }
+
+    function ghostY() {
+      var y = cy;
+      while (!collides(cur, cx, y + 1)) y++;
+      return y;
+    }
+
+    function lock() {
+      for (var r = 0; r < cur.length; r++)
+        for (var c = 0; c < cur.length; c++)
+          if (cur[r][c]) {
+            var gy = cy + r;
+            if (gy >= 0) grid[gy][cx + c] = COLORS[curType];
+          }
+      clearLines();
+      if (!over) spawn();
+      updateUI();
+    }
+
+    function clearLines() {
+      var removed = 0;
+      for (var r = ROWS - 1; r >= 0; r--) {
+        var full = true;
+        for (var c = 0; c < COLS; c++) if (!grid[r][c]) { full = false; break; }
+        if (full) {
+          grid.splice(r, 1);
+          grid.unshift(new Array(COLS).fill(null));
+          removed++;
+          r++;
+        }
+      }
+      if (removed) {
+        score += POINTS[removed] * level;
+        lines += removed;
+        level = Math.floor(lines / 10) + 1;
+        updateUI();
+      }
+    }
+
+    function speed() { return Math.max(90, 800 - (level - 1) * 70); }
+
+    function block(c, x, y, size, color) {
+      c.fillStyle = color;
+      c.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+      c.fillStyle = 'rgba(255,255,255,0.22)';
+      c.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+      c.fillStyle = 'rgba(0,0,0,0.22)';
+      c.fillRect(x * size + 1, y * size + size - 5, size - 2, 4);
+    }
+
+    function draw() {
+      ctx.fillStyle = '#10131c';
+      ctx.fillRect(0, 0, COLS * SIZE, ROWS * SIZE);
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (var i = 1; i < COLS; i++) {
+        ctx.beginPath(); ctx.moveTo(i * SIZE, 0); ctx.lineTo(i * SIZE, ROWS * SIZE); ctx.stroke();
+      }
+      for (var j = 1; j < ROWS; j++) {
+        ctx.beginPath(); ctx.moveTo(0, j * SIZE); ctx.lineTo(COLS * SIZE, j * SIZE); ctx.stroke();
+      }
+      for (var r = 0; r < ROWS; r++)
+        for (var c = 0; c < COLS; c++)
+          if (grid[r][c]) block(ctx, c, r, SIZE, grid[r][c]);
+
+      if (cur && !over) {
+        var gy = ghostY();
+        ctx.globalAlpha = 0.28;
+        for (var a = 0; a < cur.length; a++)
+          for (var b = 0; b < cur.length; b++)
+            if (cur[a][b]) block(ctx, cx + b, gy + a, SIZE, COLORS[curType]);
+        ctx.globalAlpha = 1;
+        for (var p = 0; p < cur.length; p++)
+          for (var q = 0; q < cur.length; q++)
+            if (cur[p][q]) block(ctx, cx + q, cy + p, SIZE, COLORS[curType]);
+      }
+    }
+
+    function drawNext() {
+      nctx.fillStyle = '#10131c';
+      nctx.fillRect(0, 0, 120, 120);
+      if (!curType) return;
+      var m = SHAPES[curType], n = m.length, s = 24;
+      var off = Math.floor((120 - n * s) / 2) / s;
+      for (var r = 0; r < n; r++)
+        for (var c = 0; c < n; c++)
+          if (m[r][c]) {
+            nctx.fillStyle = COLORS[curType];
+            nctx.fillRect((c + off) * s + 1, (r + off) * s + 1, s - 2, s - 2);
+          }
+    }
+
+    function updateUI() {
+      elScore.textContent = score;
+      elLines.textContent = lines;
+      elLevel.textContent = level;
+      elBest.textContent = best;
+    }
+
+    function showOverlay(text) { msg.innerHTML = text; overlay.classList.add('show'); }
+    function hideOverlay() { overlay.classList.remove('show'); }
+
+    function reset() {
+      grid = emptyGrid();
+      score = 0; lines = 0; level = 1;
+      over = false; paused = false; started = true; dropAcc = 0;
+      hideOverlay();
+      spawn();
+      updateUI();
+    }
+
+    function togglePause() {
+      if (over || !started) return;
+      paused = !paused;
+      if (paused) showOverlay('PAUZA<br><small>Pritisni P za nastavak</small>');
+      else hideOverlay();
+    }
+
+    function loop(t) {
+      requestAnimationFrame(loop);
+      var dt = lastTime ? t - lastTime : 0;
+      lastTime = t;
+      if (!started || over || paused) { draw(); return; }
+      dropAcc += dt;
+      while (dropAcc >= speed()) {
+        dropAcc -= speed();
+        if (!softDrop()) { lock(); break; }
+      }
+      draw();
+    }
+
+    document.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].indexOf(k) > -1) e.preventDefault();
+      if (k === 'r' || k === 'R') { reset(); return; }
+      if (k === 'p' || k === 'P') { togglePause(); return; }
+      if (!started || over || paused) return;
+      if (k === 'ArrowLeft') move(-1);
+      else if (k === 'ArrowRight') move(1);
+      else if (k === 'ArrowDown') softDrop();
+      else if (k === 'ArrowUp' || k === 'x' || k === 'X') tryRotate();
+      else if (k === ' ') hardDrop();
+      draw();
+    });
+
+    document.getElementById('btnStart').addEventListener('click', reset);
+    document.getElementById('btnPause').addEventListener('click', togglePause);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.pad button'), function (b) {
+      b.addEventListener('click', function () {
+        if (!started || over || paused) return;
+        var a = b.getAttribute('data-act');
+        if (a === 'left') move(-1);
+        else if (a === 'right') move(1);
+        else if (a === 'rot') tryRotate();
+        else if (a === 'down') softDrop();
+        else if (a === 'drop') hardDrop();
+        draw();
+      });
+    });
+
+    // Start screen
+    grid = emptyGrid();
+    curType = null; cur = null; score = 0; lines = 0; level = 1;
+    over = false; paused = false; started = false;
+    updateUI();
+    showOverlay('TETRIS<br><button id="goBtn">Start</button>');
+    document.getElementById('goBtn').addEventListener('click', reset);
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
