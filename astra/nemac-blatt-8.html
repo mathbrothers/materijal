@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blatt 8 · Diferencijalne jednačine i Laplasova transformacija</title>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+body{max-width:880px;margin:auto;padding:clamp(12px,4vw,36px);background:#fafafa;color:#19323c;font:18px/1.55 Georgia,serif}
+h1,h2,h3{line-height:1.2}h2{margin-top:2em}h3{margin:0 0 .7em}
+section{padding:18px;margin:14px 0;border-radius:9px;border-left:5px solid #4281ae;background:#edf6ff}
+.idea{background:#f1efff;border-color:#7363ae}.sol{background:#edf8f0;border-color:#428658}
+.ans{background:#164b39;color:white;border-color:#85c89c}.check{background:#fff6df;border-color:#d59b30}
+a{color:#21567b}mjx-container[display]{overflow-x:auto;overflow-y:hidden;padding:5px 0}
+footer{margin-top:3em;color:#50676b}nav{display:flex;flex-wrap:wrap;gap:16px}
+@media print{h2,h3{break-after:avoid}.ans{color:black;background:white}body{font-size:12pt}}
+</style></head>
+<body>
+<header>Höhere Mathematik 3 · Wintersemester 2026/27 · Blatt 8
+<h1>Diferencijalne jednačine i Laplasova transformacija</h1>
+<nav><a href="#z22">22. Kompleksna jednačina</a><a href="#z23">23. Transformacije</a><a href="#z24">24. Početni problem</a></nav></header>
+<h2 id="z22">22. Kako izdvajamo sinus iz kompleksnog rešenja?</h2>
+<section><h3>Zadatak</h3>
+\[y''+6y'+9y=500x e^x\sin(2x).\tag{*}\]
+Odrediti karakteristični polinom i fundamentalni sistem homogene jednačine. Naći jedno partikularno rešenje za kompleksnu desnu stranu \(500xe^{(1+2i)x}\), pa pomoću njega odrediti jedno partikularno i sva realna rešenja jednačine \((*)\).</section>
+<section class="idea"><h3>Ideja</h3>
+Po Ojlerovoj formuli važi
+\[500xe^{(1+2i)x}=500xe^x\cos(2x)+i\,500xe^x\sin(2x).\]
+Tražena desna strana je imaginarni deo ovog izraza. Pošto su koeficijenti na levoj strani realni, imaginarni deo kompleksnog rešenja zadovoljava upravo jednačinu \((*)\).</section>
+<section class="sol"><h3>(a) Homogena jednačina</h3>
+Uvrštavanjem \(y=e^{rx}\) i deljenjem sa \(e^{rx}\) dobijamo
+\[p(r)=r^2+6r+9=(r+3)^2.\]
+Koren \(-3\) je dvostruk. Fundamentalni sistem čine \(e^{-3x}\) i \(xe^{-3x}\), pa je
+\[y_h=(C_1+C_2x)e^{-3x}.\]</section>
+<section class="sol"><h3>(b) Partikularno rešenje kompleksne jednačine</h3>
+Označimo \(\lambda=1+2i\), a kompleksnu nepoznatu funkciju sa \(z\). Rešavamo
+\[z''+6z'+9z=500xe^{\lambda x}.\]
+Pošto je \(p(\lambda)=(4+2i)^2=12+16i\ne0\), nema rezonance. Uz eksponencijalnu funkciju stoji polinom prvog stepena. Uzimamo \(z_p=(Ax+B)e^{\lambda x}\), gde su \(A,B\) kompleksni brojevi.
+<p><b>Prvi i drugi izvod.</b> Svaki put diferenciramo oba faktora po pravilu za proizvod.</p>
+\[\begin{aligned}
+z_p'&=Ae^{\lambda x}+(Ax+B)\lambda e^{\lambda x}\\
+&=[A+\lambda(Ax+B)]e^{\lambda x},\\
+z_p''&=\lambda A e^{\lambda x}+[A+\lambda(Ax+B)]\lambda e^{\lambda x}\\
+&=[2\lambda A+\lambda^2(Ax+B)]e^{\lambda x}.
+\end{aligned}\]
+<b>Zamena u jednačinu.</b> Podelimo sve članove sa \(e^{\lambda x}\).
+\[\begin{aligned}
+&2\lambda A+\lambda^2(Ax+B)\\
+&\quad+6A+6\lambda(Ax+B)+9(Ax+B)=500x.
+\end{aligned}\]
+Grupišemo članove uz \(Ax+B\) i uz \(A\), pa dobijamo
+\[(\lambda+3)^2(Ax+B)+2(\lambda+3)A=500x.\]
+Poređenjem koeficijenata uz \(x\) i slobodnih članova sledi
+\[\begin{aligned}
+(12+16i)A&=500,\\
+(12+16i)B+(8+4i)A&=0.
+\end{aligned}\]
+Množenjem konjugovanim brojem dobijamo
+\[A=\frac{500(12-16i)}{12^2+16^2}=15-20i.\]
+U drugoj jednačini skratimo jedan faktor \(\lambda+3\), pa je
+\[B=-\frac{2A}{4+2i}=-\frac{2(15-20i)(4-2i)}{20}=-2+11i.\]
+Dakle, jedno kompleksno partikularno rešenje je
+\[z_p=\big[(15x-2)+i(11-20x)\big]e^{(1+2i)x}.\]</section>
+<section class="sol"><h3>(c) Povratak na realnu jednačinu</h3>
+Stavimo \(a=15x-2,\ b=11-20x\). Množenjem zagrada dobijamo
+\[\begin{aligned}
+z_p&=e^x(a+ib)(\cos 2x+i\sin 2x)\\
+&=e^x(a\cos 2x-b\sin 2x)\\
+&\quad+i e^x(a\sin 2x+b\cos 2x).
+\end{aligned}\]
+Koeficijent uz \(i\) daje traženo partikularno rešenje
+\[y_p=e^x[(15x-2)\sin 2x+(11-20x)\cos 2x].\]</section>
+<section class="ans"><strong>Sva realna rešenja jednačine (*)</strong>
+\[\begin{aligned}y(x)={}&(C_1+C_2x)e^{-3x}\\
+&+e^x[(15x-2)\sin 2x+(11-20x)\cos 2x],\end{aligned}\]
+gde su \(C_1,C_2\in\mathbb R\).</section>
+<h2 id="z23">23. Laplasove transformacije</h2>
+<section><h3>Zadatak</h3>
+Odrediti dve direktne i jednu inverznu transformaciju.
+\[\text{(a) }\mathcal L\{t\sin(t-\pi/6)\},\qquad
+\text{(b) }\mathcal L\{e^t\sinh t\cosh t\},\qquad
+\text{(c) }\mathcal L^{-1}\!\left\{\frac1{s^3-1}\right\}.\]</section>
+<section class="idea"><h3>Kako biramo postupak?</h3>
+U (a) faktor \(t\) odgovara diferenciranju transformacije po \(s\) sa znakom minus. U (b) proizvod hiperboličkih funkcija svodimo na eksponencijalne funkcije. U (c) imenilac rastavljamo kao razliku kubova.</section>
+<section class="sol"><h3>(a) Sinus razlike uglova</h3>
+\[\sin(t-\pi/6)=\frac{\sqrt3}{2}\sin t-\frac12\cos t.\]
+Koristimo \(\mathcal L\{\sin t\}=1/(s^2+1)\) i \(\mathcal L\{\cos t\}=s/(s^2+1)\). Zato je
+\[G(s)=\mathcal L\{\sin(t-\pi/6)\}=\frac{\sqrt3-s}{2(s^2+1)}.\]
+Po pravilu \(\mathcal L\{tg(t)\}=-G'(s)\) dobijamo
+\[-G'(s)=-\frac{-(s^2+1)-2s(\sqrt3-s)}{2(s^2+1)^2}.\]</section>
+<section class="ans"><strong>Odgovor (a)</strong>
+\[\mathcal L\{t\sin(t-\pi/6)\}=\frac{1+2\sqrt3\,s-s^2}{2(s^2+1)^2},\quad \Re s>0.\]</section>
+<section class="sol"><h3>(b) Proizvod hiperboličkih funkcija</h3>
+Koristimo definicije hiperboličkog sinusa i kosinusa.
+\[e^t\sinh t\cosh t=e^t\frac{(e^t-e^{-t})(e^t+e^{-t})}{4}
+=\frac{e^{3t}-e^{-t}}4.\]
+Sada primenimo \(\mathcal L\{e^{at}\}=1/(s-a)\) na oba člana.</section>
+<section class="ans"><strong>Odgovor (b)</strong>
+\[\frac14\left(\frac1{s-3}-\frac1{s+1}\right)=\frac1{(s-3)(s+1)},\quad\Re s>3.\]</section>
+<section class="sol"><h3>(c) Inverzna transformacija</h3>
+Pošto je \(s^3-1=(s-1)(s^2+s+1)\), pišemo
+\[\frac1{s^3-1}=\frac A{s-1}+\frac{Bs+C}{s^2+s+1}.\]
+Množenjem zajedničkim imeniocem dobijamo
+\[1=A(s^2+s+1)+(Bs+C)(s-1).\]
+Za \(s=1\) dobijamo \(3A=1\). Uz \(s^2\) važi \(A+B=0\), a slobodni član daje \(A-C=1\). Dakle,
+\[A=\frac13,\quad B=-\frac13,\quad C=-\frac23.\]
+Dovršimo kvadrat u imeniocu i prilagodimo brojilac.
+\[s^2+s+1=(s+\tfrac12)^2+\tfrac34,\qquad s+2=(s+\tfrac12)+\tfrac32.\]
+Za \(\omega=\sqrt3/2\) važi \(3/2=\sqrt3\,\omega\), pa je
+\[\begin{aligned}
+\frac1{s^3-1}={}&\frac1{3(s-1)}
+-\frac13\frac{s+1/2}{(s+1/2)^2+\omega^2}\\
+&-\frac1{\sqrt3}\frac{\omega}{(s+1/2)^2+\omega^2}.
+\end{aligned}\]
+Prvi razlomak daje \(e^t/3\). U druga dva prepoznajemo kosinus i sinus. Pomeraj \(s\mapsto s+1/2\) daje zajednički faktor \(e^{-t/2}\).</section>
+<section class="ans"><strong>Odgovor (c)</strong>
+\[\mathcal L^{-1}\!\left\{\frac1{s^3-1}\right\}=
+\frac{e^t}{3}-\frac{e^{-t/2}}3\left(\cos\frac{\sqrt3 t}{2}+\sqrt3\sin\frac{\sqrt3 t}{2}\right).\]</section>
+<h2 id="z24">24. Početni problem pomoću Laplasove transformacije</h2>
+<section><h3>Zadatak</h3>
+\[y''+2y'+y=4\cos t,\qquad y(0)=2,\quad y'(0)=2.\]
+Označiti rešenje sa \(f(t)\), transformisati jednačinu, rastaviti \(F(s)=\mathcal L\{f(t)\}\) na parcijalne razlomke i inverznom transformacijom naći \(f(t)\).</section>
+<section class="idea"><h3>Ideja</h3>Početne uslove koristimo odmah pri transformisanju izvoda. Tako dobijamo algebarsku jednačinu po \(F(s)\).</section>
+<section class="sol"><h3>(a) Transformacija obe strane</h3>
+Polazimo od \(f''+2f'+f=4\cos t\). Za izvode važi
+\[\begin{aligned}
+\mathcal L\{f'\}&=sF(s)-f(0)=sF(s)-2,\\
+\mathcal L\{f''\}&=s^2F(s)-sf(0)-f'(0)=s^2F(s)-2s-2.
+\end{aligned}\]
+Uvrštavanjem dobijamo
+\[(s^2F-2s-2)+2(sF-2)+F=\frac{4s}{s^2+1}.\]
+Saberemo članove uz \(F\), a preostale prebacimo desno.
+\[(s+1)^2F(s)=2s+6+\frac{4s}{s^2+1}.\]</section>
+<section class="sol"><h3>(b) Parcijalni razlomci</h3>
+\[F(s)=\frac{(2s+6)(s^2+1)+4s}{(s+1)^2(s^2+1)}
+=\frac{2s^3+6s^2+6s+6}{(s+1)^2(s^2+1)}.\]
+Zbog dvostrukog faktora \(s+1\) pišemo dva razlomka. Uz kvadratni faktor ide linearni brojilac.
+\[F(s)=\frac A{s+1}+\frac B{(s+1)^2}+\frac{Cs+D}{s^2+1}.\]
+Posle množenja zajedničkim imeniocem sledi
+\[\begin{aligned}
+2s^3+6s^2+6s+6={}&A(s+1)(s^2+1)\\
+&+B(s^2+1)+(Cs+D)(s+1)^2.
+\end{aligned}\]
+Za \(s=-1\) dobijamo \(4=2B\), pa je \(B=2\). Poređenjem koeficijenata uz \(s^3\), uz \(s^2\) i slobodnih članova dobijamo redom
+\[A+C=2,\qquad A+B+2C+D=6,\qquad A+B+D=6.\]
+Oduzimanjem poslednje jednakosti od srednje sledi \(2C=0\). Zato je \(C=0,\ A=2,\ D=2\). Koeficijent uz \(s\) takođe se slaže jer je \(A+C+2D=6\).
+\[F(s)=\frac2{s+1}+\frac2{(s+1)^2}+\frac2{s^2+1}.\]</section>
+<section class="sol"><h3>(c) Inverzna transformacija</h3>
+Svaki razlomak čitamo iz tablice.
+\[\begin{aligned}
+\mathcal L^{-1}\{1/(s+1)\}&=e^{-t},\\
+\mathcal L^{-1}\{1/(s+1)^2\}&=te^{-t},\\
+\mathcal L^{-1}\{1/(s^2+1)\}&=\sin t.
+\end{aligned}\]</section>
+<section class="ans"><strong>Rešenje početnog problema</strong>
+\[f(t)=2(1+t)e^{-t}+2\sin t.\]</section>
+<section class="check"><h3>Provera</h3>
+\[f'=-2te^{-t}+2\cos t,\qquad f''=2(t-1)e^{-t}-2\sin t.\]
+Dobijamo \(f(0)=2\) i \(f'(0)=2\). U zbiru \(f''+2f'+f\) koeficijent uz \(e^{-t}\) je \(2(t-1)-4t+2(1+t)=0\). Sinusi se poništavaju i ostaje \(4\cos t\).</section>
+<footer>Mathbrotherhood Powered by ChatGPT</footer>
+</body></html>
