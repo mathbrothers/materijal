@@ -14,62 +14,92 @@ section{padding:18px;margin:14px 0;border-radius:9px;border-left:5px solid #4281
 a{color:#21567b}mjx-container[display]{overflow-x:auto;overflow-y:hidden;padding:5px 0}
 footer{margin-top:3em;color:#50676b}nav{display:flex;flex-wrap:wrap;gap:16px}
 @media print{h2,h3{break-after:avoid}.ans{color:black;background:white}body{font-size:12pt}}
-</style></head>
+table{width:100%;border-collapse:collapse;font-size:.9em;text-align:center}td,th{padding:8px;border:1px solid #b6d5c3;white-space:nowrap}thead,tbody tr:nth-last-child(2){background:#d1eadc}</style></head>
 <body>
 <header>Höhere Mathematik 3 · Wintersemester 2026/27 · Blatt 8
 <h1>Diferencijalne jednačine i Laplasova transformacija</h1>
-<nav><a href="#z22">22. Kompleksna jednačina</a><a href="#z23">23. Transformacije</a><a href="#z24">24. Početni problem</a></nav></header>
-<h2 id="z22">22. Kako izdvajamo sinus iz kompleksnog rešenja?</h2>
+<nav><a href="#z22">22. Neodređeni koeficijenti</a><a href="#z23">23. Transformacije</a><a href="#z24">24. Početni problem</a></nav></header>
+<h2 id="z22">22. Metoda neodređenih koeficijenata</h2>
 <section><h3>Zadatak</h3>
 \[y''+6y'+9y=500x e^x\sin(2x).\tag{*}\]
 Odrediti karakteristični polinom i fundamentalni sistem homogene jednačine. Naći jedno partikularno rešenje za kompleksnu desnu stranu \(500xe^{(1+2i)x}\), pa pomoću njega odrediti jedno partikularno i sva realna rešenja jednačine \((*)\).</section>
-<section class="idea"><h3>Ideja</h3>
-Po Ojlerovoj formuli važi
-\[500xe^{(1+2i)x}=500xe^x\cos(2x)+i\,500xe^x\sin(2x).\]
-Tražena desna strana je imaginarni deo ovog izraza. Pošto su koeficijenti na levoj strani realni, imaginarni deo kompleksnog rešenja zadovoljava upravo jednačinu \((*)\).</section>
+<section class="idea"><h3>Ideja</h3>Pri diferenciranju sinus prelazi u kosinus, a kosinus u sinus. Zato uz svaku od te dve funkcije pišemo zaseban polinom prvog stepena. Ispod direktnog računa nalazi se i kompleksni postupak tražen u (b) i (c).</section>
 <section class="sol"><h3>(a) Homogena jednačina</h3>
 Uvrštavanjem \(y=e^{rx}\) i deljenjem sa \(e^{rx}\) dobijamo
 \[p(r)=r^2+6r+9=(r+3)^2.\]
 Koren \(-3\) je dvostruk. Fundamentalni sistem čine \(e^{-3x}\) i \(xe^{-3x}\), pa je
 \[y_h=(C_1+C_2x)e^{-3x}.\]</section>
-<section class="sol"><h3>(b) Partikularno rešenje kompleksne jednačine</h3>
-Označimo \(\lambda=1+2i\), a kompleksnu nepoznatu funkciju sa \(z\). Rešavamo
-\[z''+6z'+9z=500xe^{\lambda x}.\]
-Pošto je \(p(\lambda)=(4+2i)^2=12+16i\ne0\), nema rezonance. Uz eksponencijalnu funkciju stoji polinom prvog stepena. Uzimamo \(z_p=(Ax+B)e^{\lambda x}\), gde su \(A,B\) kompleksni brojevi.
-<p><b>Prvi i drugi izvod.</b> Svaki put diferenciramo oba faktora po pravilu za proizvod.</p>
+
+<section class="sol"><h3>1. Pretpostavka za partikularno rešenje</h3>
+Pošto \(1+2i\) nije koren karakterističnog polinoma, nema rezonance. Uzimamo četiri nezavisna realna koeficijenta.
+\[y_p=e^x[(ax+b)\sin 2x+(cx+d)\cos 2x].\]
+Pišemo \(S=\sin 2x,\ C=\cos 2x\), pa je \(S'=2C,\ C'=-2S\).</section>
+<section class="sol"><h3>2. Prvi izvod</h3>
 \[\begin{aligned}
-z_p'&=Ae^{\lambda x}+(Ax+B)\lambda e^{\lambda x}\\
-&=[A+\lambda(Ax+B)]e^{\lambda x},\\
-z_p''&=\lambda A e^{\lambda x}+[A+\lambda(Ax+B)]\lambda e^{\lambda x}\\
-&=[2\lambda A+\lambda^2(Ax+B)]e^{\lambda x}.
+y_p'={}&e^x[(ax+b)S+(cx+d)C]\\
+&+e^x[aS+2(ax+b)C+cC-2(cx+d)S].
 \end{aligned}\]
-<b>Zamena u jednačinu.</b> Podelimo sve članove sa \(e^{\lambda x}\).
+Grupišemo članove uz sinus i kosinus.
 \[\begin{aligned}
-&2\lambda A+\lambda^2(Ax+B)\\
-&\quad+6A+6\lambda(Ax+B)+9(Ax+B)=500x.
-\end{aligned}\]
-Grupišemo članove uz \(Ax+B\) i uz \(A\), pa dobijamo
-\[(\lambda+3)^2(Ax+B)+2(\lambda+3)A=500x.\]
-Poređenjem koeficijenata uz \(x\) i slobodnih članova sledi
+y_p'=e^x\big[&((a-2c)x+a+b-2d)S\\
+&+((2a+c)x+2b+c+d)C\big].
+\end{aligned}\]</section>
+<section class="sol"><h3>3. Drugi izvod</h3>
+Prva dva reda potiču od diferenciranja faktora \(e^x\). U preostalim redovima diferenciramo proizvode u zagradi.
 \[\begin{aligned}
-(12+16i)A&=500,\\
-(12+16i)B+(8+4i)A&=0.
+y_p''=e^x\big[&((a-2c)x+a+b-2d)S\\
+&+((2a+c)x+2b+c+d)C\\
+&+(a-2c)S+2((a-2c)x+a+b-2d)C\\
+&+(2a+c)C-2((2a+c)x+2b+c+d)S\big].
 \end{aligned}\]
-Množenjem konjugovanim brojem dobijamo
-\[A=\frac{500(12-16i)}{12^2+16^2}=15-20i.\]
-U drugoj jednačini skratimo jedan faktor \(\lambda+3\), pa je
-\[B=-\frac{2A}{4+2i}=-\frac{2(15-20i)(4-2i)}{20}=-2+11i.\]
-Dakle, jedno kompleksno partikularno rešenje je
-\[z_p=\big[(15x-2)+i(11-20x)\big]e^{(1+2i)x}.\]</section>
-<section class="sol"><h3>(c) Povratak na realnu jednačinu</h3>
-Stavimo \(a=15x-2,\ b=11-20x\). Množenjem zagrada dobijamo
+Posle sabiranja dobijamo
 \[\begin{aligned}
-z_p&=e^x(a+ib)(\cos 2x+i\sin 2x)\\
-&=e^x(a\cos 2x-b\sin 2x)\\
-&\quad+i e^x(a\sin 2x+b\cos 2x).
+y_p''=e^x\big[&((-3a-4c)x+2a-3b-4c-4d)S\\
+&+((4a-3c)x+4a+4b+2c-3d)C\big].
+\end{aligned}\]</section>
+<section class="sol"><h3>4. Zamena u jednačinu</h3>
+Uvrstimo sva tri izraza u \(y_p''+6y_p'+9y_p=500xe^xS\) i podelimo sa \(e^x\). Svaku kolonu sabiramo zasebno.
+<div style="overflow-x:auto"><table>
+<thead><tr><th>Član</th><th>\(xS\)</th><th>\(S\)</th><th>\(xC\)</th><th>\(C\)</th></tr></thead>
+<tbody>
+<tr><th>\(y_p''/e^x\)</th><td>\(-3a-4c\)</td><td>\(2a-3b-4c-4d\)</td><td>\(4a-3c\)</td><td>\(4a+4b+2c-3d\)</td></tr>
+<tr><th>\(6y_p'/e^x\)</th><td>\(6a-12c\)</td><td>\(6a+6b-12d\)</td><td>\(12a+6c\)</td><td>\(12b+6c+6d\)</td></tr>
+<tr><th>\(9y_p/e^x\)</th><td>\(9a\)</td><td>\(9b\)</td><td>\(9c\)</td><td>\(9d\)</td></tr>
+<tr><th>Zbir</th><td>\(12a-16c\)</td><td>\(8a+12b-4c-16d\)</td><td>\(16a+12c\)</td><td>\(4a+16b+8c+12d\)</td></tr>
+<tr><th>Desno</th><td>500</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table></div></section>
+<section class="sol"><h3>5. Izjednačavanje koeficijenata</h3>
+\[\begin{aligned}
+12a-16c&=500,\\
+8a+12b-4c-16d&=0,\\
+16a+12c&=0,\\
+4a+16b+8c+12d&=0.
 \end{aligned}\]
-Koeficijent uz \(i\) daje traženo partikularno rešenje
+Prvu i treću jednačinu podelimo sa četiri.
+\[\begin{cases}3a-4c=125,\\4a+3c=0.\end{cases}\]
+Prvu pomnožimo sa 3, drugu sa 4 i saberemo. Dobijamo \(25a=375\), pa je \(a=15\) i \(c=-20\).
+<p>Zamenom u drugu i četvrtu jednačinu dobijamo</p>
+\[\begin{cases}120+12b+80-16d=0,\\60+16b-160+12d=0\end{cases}
+\quad\Longrightarrow\quad
+\begin{cases}3b-4d=-50,\\4b+3d=25.\end{cases}\]
+Istom eliminacijom dobijamo \(25b=-150+100=-50\), pa je \(b=-2\) i \(d=11\).</section>
+<section class="ans"><strong>Partikularno rešenje</strong>
 \[y_p=e^x[(15x-2)\sin 2x+(11-20x)\cos 2x].\]</section>
+<section class="sol"><h3>(b) Kompleksna jednačina sa lista</h3>
+Za \(\lambda=1+2i\) tražimo \(z_p=(Ax+B)e^{\lambda x}\), gde su \(A,B\in\mathbb C\).
+\[\begin{aligned}
+z_p'&=[A+\lambda(Ax+B)]e^{\lambda x},\\
+z_p''&=[2\lambda A+\lambda^2(Ax+B)]e^{\lambda x}.
+\end{aligned}\]
+Zamenom u \(z_p''+6z_p'+9z_p=500xe^{\lambda x}\) i deljenjem sa \(e^{\lambda x}\) dobijamo
+\[(\lambda+3)^2(Ax+B)+2(\lambda+3)A=500x.\]
+Iz koeficijenta uz \(x\) i slobodnog člana sledi
+\[A=\frac{500}{12+16i}=15-20i,\qquad B=-\frac{2A}{4+2i}=-2+11i.\]
+\[z_p=[(15x-2)+i(11-20x)]e^{(1+2i)x}.\]
+<h3>(c) Imaginarni deo rešenja iz (b)</h3>
+Koeficijenti jednačine su realni, pa uzimanjem imaginarnog dela obe strane dobijamo jednačinu \((*)\). Pošto je \(e^{(1+2i)x}=e^x(C+iS)\), sledi
+\[\operatorname{Im}z_p=e^x[(15x-2)S+(11-20x)C].\]
+Tako dobijamo iste koeficijente kao direktnim računom.</section>
 <section class="ans"><strong>Sva realna rešenja jednačine (*)</strong>
 \[\begin{aligned}y(x)={}&(C_1+C_2x)e^{-3x}\\
 &+e^x[(15x-2)\sin 2x+(11-20x)\cos 2x],\end{aligned}\]
