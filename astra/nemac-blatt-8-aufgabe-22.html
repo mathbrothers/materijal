@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Höhere Mathematik 3 · Blatt 8 · Hausaufgabe 22</title>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+body{max-width:820px;margin:2em auto;padding:0 16px;font:18px/1.5 Georgia,serif;color:#162f38;background:#fafafa}
+header{color:#48616f}h1{font-size:1.8em}h2{font-size:1.15em;margin:0 0 .7em}
+section{background:#edf7f1;border-left:5px solid #42805e;border-radius:8px;padding:16px 20px;margin:16px 0}
+.eq{background:#eaf4fc;border-color:#4685af}mjx-container[display]{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+@media print{body{font-size:11pt;margin:0;background:white}section{padding:4px;border:0;background:white;break-inside:avoid}h1{margin:6px 0}}
+</style></head>
+<body>
+<header>Höhere Mathematik 3 für Ingenieurstudiengänge · Wintersemester 2026/27 · Blatt 8</header>
+<h1>Hausaufgabe 22</h1>
+<section class="eq">\[y''+6y'+9y=500x\sin(2x)e^x.\tag{*}\]</section>
+<section><h2>(a) Charakteristisches Polynom und Fundamentalsystem</h2>
+Das charakteristische Polynom der zugehörigen homogenen Differentialgleichung ist
+\[p(X)=X^2+6X+9=(X+3)^2.\]
+Da \(-3\) eine doppelte Nullstelle ist, bilden \(e^{-3x}\) und \(xe^{-3x}\) ein Fundamentalsystem. Somit gilt
+\[y_h(x)=(C_1+C_2x)e^{-3x}.\]</section>
+<section><h2>(b) Partikuläre Lösung der komplexen Differentialgleichung</h2>
+Wir setzen \(\lambda=1+2i\) und bezeichnen die komplexwertige gesuchte Funktion mit \(z\). Dann lautet die Gleichung
+\[z''+6z'+9z=500xe^{\lambda x}.\]
+Wegen \(p(\lambda)=(4+2i)^2=12+16i\ne0\) wählen wir den Ansatz
+\[z_p(x)=(Ax+B)e^{\lambda x},\qquad A,B\in\mathbb C.\]
+Mit der Produktregel erhalten wir
+\[\begin{aligned}
+z_p'(x)&=[A+\lambda(Ax+B)]e^{\lambda x},\\
+z_p''(x)&=[2\lambda A+\lambda^2(Ax+B)]e^{\lambda x}.
+\end{aligned}\]
+Einsetzen und Division durch \(e^{\lambda x}\) ergeben
+\[2\lambda A+\lambda^2(Ax+B)+6[A+\lambda(Ax+B)]+9(Ax+B)=500x.\]
+Zusammenfassen liefert
+\[(\lambda+3)^2Ax+(\lambda+3)^2B+2(\lambda+3)A=500x.\]
+Durch Koeffizientenvergleich folgt
+\[\begin{aligned}
+(4+2i)^2A&=500,\\
+(4+2i)^2B+2(4+2i)A&=0.
+\end{aligned}\]
+Damit ist
+\[\begin{aligned}
+A&=\frac{500}{12+16i}=\frac{500(12-16i)}{12^2+16^2}=15-20i,\\
+B&=-\frac{2A}{4+2i}=-\frac{2(15-20i)(4-2i)}{20}=-2+11i.
+\end{aligned}\]
+Eine partikuläre Lösung ist also
+\[\boxed{z_p(x)=\big[(15x-2)+i(11-20x)\big]e^{(1+2i)x}.}\]</section>
+<section><h2>(c) Partikuläre Lösung und Lösungsmenge von \((*)\)</h2>
+Da die Koeffizienten der Differentialgleichung reell sind, folgt aus (b)
+\[\begin{aligned}
+(\operatorname{Im}z_p)''+6(\operatorname{Im}z_p)'+9\operatorname{Im}z_p
+&=\operatorname{Im}\!\left(500xe^{(1+2i)x}\right)\\
+&=500xe^x\sin(2x).
+\end{aligned}\]
+Somit ist \(y_p=\operatorname{Im}z_p\) eine partikuläre Lösung von \((*)\). Mit der Eulerschen Formel erhalten wir
+\[z_p(x)=e^x\big[(15x-2)+i(11-20x)\big]\big[\cos(2x)+i\sin(2x)\big].\]
+Aus den beiden Produkten mit genau einem Faktor \(i\) ergibt sich
+\[y_p(x)=e^x\big[(15x-2)\sin(2x)+(11-20x)\cos(2x)\big].\]
+Durch Addition der homogenen Lösung aus (a) erhalten wir alle reellen Lösungen von \((*)\):
+\[\boxed{\begin{aligned}
+y(x)={}&(C_1+C_2x)e^{-3x}\\
+&+e^x\big[(15x-2)\sin(2x)+(11-20x)\cos(2x)\big],
+\end{aligned}}\]
+wobei \(C_1,C_2\in\mathbb R\) beliebig sind.</section>
+</body></html>
