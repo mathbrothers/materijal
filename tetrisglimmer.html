@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>TETRIS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#070a18;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;touch-action:none;user-select:none}
+#app{height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px;max-width:520px;margin:0 auto;width:100%}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:30px}.logo span{color:#00e5ff}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid #333;background:#1a2245;color:#fff;font-size:18px}
+#pauseBtn{background:#e85d04;font-weight:900;width:auto;padding:0 12px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center}
+.stat{border:1px solid #333;border-radius:12px;padding:6px;background:#121830}
+.stat label{display:block;font-size:9px;color:#9aa6d6;letter-spacing:1px}.stat strong{font-size:20px}
+#topPanels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.box{border:1px solid #333;border-radius:12px;background:#121830;padding:6px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.box label{font-size:10px;color:#9aa6d6;letter-spacing:2px}
+.miniCanvas{width:88px;height:44px}
+#holdBtn{margin-top:4px;padding:5px 12px;border-radius:10px;background:#0d1330;color:#fff;border:1px solid #333;font-weight:800}
+#boardWrap{position:relative;flex:1;min-height:300px;border:2px solid #33407c;border-radius:16px;background:#0a1030;overflow:hidden}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%}
+.overlay{position:absolute;inset:0;background:rgba(4,6,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:18px;z-index:10}
+.hidden{display:none!important}
+.overlay h1{font-size:44px;line-height:.95}.overlay h1 span{color:#00e5ff}
+.bigBtn{padding:15px 30px;border:none;border-radius:16px;font-size:18px;font-weight:900;background:#00d5ff;color:#061018;width:min(280px,85%);cursor:pointer}
+.ghostBtn{background:transparent;color:#fff;border:1px solid #555;box-shadow:none}
+#controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ctl{height:62px;border-radius:16px;background:linear-gradient(180deg,#232c5c,#121830);color:#fff;border:1px solid #333;font-size:26px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
+.ctl small{font-size:9px;color:#9aa6d6}
+.ctl:active{background:#00b8e6;color:#000;transform:scale(.95)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">TETRIS <span>◆</span></div>
+    <button class="icon-btn" id="soundBtn">🔊</button>
+    <button class="icon-btn" id="newBtn">＋</button>
+    <button class="icon-btn" id="pauseBtn">❚❚ PAUZA</button>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><label>POENI</label><strong id="scoreEl">0</strong></div>
+    <div class="stat"><label>REKORD</label><strong id="bestEl">0</strong></div>
+    <div class="stat"><label>NIVO</label><strong id="levelEl">1</strong></div>
+    <div class="stat"><label>REDOVI</label><strong id="linesEl">0</strong></div>
+  </div>
+
+  <div id="topPanels">
+    <div class="box"><label>SLEDEĆI</label><canvas class="miniCanvas" id="nextCanvas" width="176" height="88"></canvas></div>
+    <div class="box"><label>SAČUVANO</label><canvas class="miniCanvas" id="holdCanvas" width="176" height="44"></canvas><button id="holdBtn">H &nbsp; HOLD</button></div>
+    <div class="box"><label>NIVO</label><strong id="levelBig" style="color:#ffd60a;font-size:24px">1</strong><span id="levelBoxSmall" style="font-size:11px;color:#9aa6d6">0 / 10 redova</span></div>
+  </div>
+
+  <div id="boardWrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="overlay" id="startScreen">
+      <h1>TETRIS<br><span>BLOKOVI</span></h1>
+      <p style="color:#9aa6d6">Popuni ceo red od 10 kvadrata i red nestaje.</p>
+      <button class="bigBtn" id="startBtn">▶ NOVA IGRA</button>
+      <p style="color:#9aa6d6">← → pomeranje • ↻ rotacija<br>↓ brže • ⇊ spusti • H čuvaj</p>
+    </div>
+
+    <div class="overlay hidden" id="pauseScreen">
+      <h1><span>❚❚</span> PAUZA</h1>
+      <button class="bigBtn" id="resumeBtn">▶ NASTAVI</button>
+      <button class="bigBtn ghostBtn" id="quitPauseBtn">✕ PREKINI IGRO</button>
+    </div>
+
+    <div class="overlay hidden" id="overScreen">
+      <h1 style="color:#ff4d6d">GAME OVER</h1>
+      <p style="color:#9aa6d6">Finalni rezultat</p>
+      <div id="finalScore" style="font-size:48px;font-weight:900;color:#00e5ff">0</div>
+      <button class="bigBtn" id="againBtn">↻ IGRAJ PONOVO</button>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button class="ctl" data-k="left">←<small>LEVO</small></button>
+    <button class="ctl" data-k="rotate">↻<small>ROTIRAJ</small></button>
+    <button class="ctl" data-k="right">→<small>DESNO</small></button>
+    <button class="ctl" data-k="soft">↓<small>DOLE</small></button>
+    <button class="ctl" data-k="hard">⇊<small>SPUSTI</small></button>
+    <button class="ctl" data-k="hold">H<small>ČUVAJ</small></button>
+    <button class="ctl" data-k="pause">❚❚<small>PAUZA</small></button>
+    <button class="ctl" data-k="soft">⚡<small>BRZO ↓</small></button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  var COLS = 10, ROWS = 20;
+  var canvas = document.getElementById('gameCanvas');
+  var ctx = canvas.getContext('2d');
+  var nextCtx = document.getElementById('nextCanvas').getContext('2d');
+  var holdCtx = document.getElementById('holdCanvas').getContext('2d');
+  function $(id){ return document.getElementById(id); }
+
+  /* ================= ZVUK (Web Audio, bez fajlova) ================= */
+  var audioCtx = null;
+  var soundOn = true;
+  try { soundOn = localStorage.getItem('tetris_sound') !== '0'; } catch(e){}
+  $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+
+  function ensureAudio(){
+    try{
+      if(!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return;
+        audioCtx = new AC();
+      }
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+    }catch(e){}
+  }
+  // Prvi dodir bilo gde — browser tek tada dozvoljava zvuk
+  document.addEventListener('pointerdown', ensureAudio, {passive:true});
+  document.addEventListener('touchstart', ensureAudio, {passive:true});
+  document.addEventListener('click', ensureAudio);
+
+  function beep(freq, dur, type, vol, delay){
+    if(!soundOn) return;
+    ensureAudio();
+    if(!audioCtx) return;
+    try{
+      var t = audioCtx.currentTime + (delay || 0);
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur);
+    }catch(e){}
+  }
+  function sndMove(){ beep(220, 0.04, 'square', 0.03); }
+  function sndRotate(){ beep(440, 0.06, 'square', 0.045); }
+  function sndLock(){ beep(160, 0.09, 'triangle', 0.07); }
+  function sndHardDrop(){ beep(90, 0.15, 'sawtooth', 0.09); beep(60, 0.18, 'triangle', 0.08, 0.02); }
+  function sndHold(){ beep(520, 0.06, 'square', 0.05); beep(780, 0.07, 'square', 0.04, 0.06); }
+  function sndPause(){ beep(330, 0.08, 'sine', 0.06); beep(220, 0.1, 'sine', 0.06, 0.09); }
+  function sndResume(){ beep(440, 0.08, 'sine', 0.06); beep(660, 0.12, 'sine', 0.06, 0.09); }
+  function sndStart(){ beep(523, 0.09, 'square', 0.05); beep(659, 0.09, 'square', 0.05, 0.1); beep(784, 0.14, 'square', 0.055, 0.2); }
+  function sndClear(n){
+    var notes = [523, 659, 784, 1047];
+    for(var i=0;i<Math.min(n+1,4);i++) beep(notes[i], 0.1, 'triangle', 0.07, i*0.08);
+  }
+  function sndLevelUp(){ beep(660, 0.09, 'square', 0.05); beep(880, 0.09, 'square', 0.05, 0.09); beep(1320, 0.16, 'square', 0.055, 0.18); }
+  function sndGameOver(){
+    var notes = [392, 330, 262, 196];
+    for(var i=0;i<notes.length;i++) beep(notes[i], 0.18, 'sawtooth', 0.06, i*0.16);
+  }
+
+  /* ================= IGRA ================= */
+  var SHAPES = {
+    I:{color:'#00e5ff', cells:[[0,1],[1,1],[2,1],[3,1]]},
+    J:{color:'#4f6bff', cells:[[0,1],[1,1],[2,1],[2,0]]},
+    L:{color:'#ff8a1e', cells:[[0,1],[1,1],[2,1],[0,0]]},
+    O:{color:'#ffd60a', cells:[[1,0],[2,0],[1,1],[2,1]]},
+    S:{color:'#22ff88', cells:[[1,0],[2,0],[0,1],[1,1]]},
+    T:{color:'#c77dff', cells:[[1,0],[0,1],[1,1],[2,1]]},
+    Z:{color:'#ff2d78', cells:[[0,0],[1,0],[1,1],[2,1]]}
+  };
+  var TYPES = Object.keys(SHAPES);
+  var best = 0;
+  try { best = parseInt(localStorage.getItem('tetris_best') || '0', 10) || 0; } catch(e){}
+
+  var grid, piece, nextType, holdType, canHold;
+  var score=0, linesCleared=0, level=1, state='start';
+  var timer=null, softHeld=false;
+
+  function newGrid(){ var g=[]; for(var y=0;y<ROWS;y++){ var r=[]; for(var x=0;x<COLS;x++) r.push(null); g.push(r);} return g; }
+  function hideAll(){ var els=document.querySelectorAll('.overlay'); for(var i=0;i<els.length;i++) els[i].classList.add('hidden'); }
+  function show(id){ hideAll(); if(id) $(id).classList.remove('hidden'); }
+
+  function updateHUD(){
+    $('scoreEl').textContent = score;
+    $('bestEl').textContent = Math.max(best, score);
+    $('levelEl').textContent = level;
+    $('linesEl').textContent = linesCleared;
+    $('levelBig').textContent = level;
+    $('levelBoxSmall').textContent = (linesCleared % 10) + ' / 10 redova';
+  }
+
+  function makePiece(type){
+    var cells = SHAPES[type].cells.map(function(c){ return [c[0], c[1]]; });
+    var w = Math.max.apply(null, cells.map(function(c){ return c[0]; })) + 1;
+    return { type:type, cells:cells, x:Math.round((COLS - w)/2), y:0 };
+  }
+  function randomType(){ return TYPES[Math.floor(Math.random()*TYPES.length)]; }
+
+  function collides(cells, x, y){
+    for(var i=0;i<cells.length;i++){
+      var gx=x+cells[i][0], gy=y+cells[i][1];
+      if(gx<0 || gx>=COLS || gy>=ROWS) return true;
+      if(gy>=0 && grid[gy][gx]) return true;
+    }
+    return false;
+  }
+
+  function spawn(){
+    piece = makePiece(nextType);
+    nextType = randomType();
+    canHold = true;
+    $('holdBtn').disabled = false;
+    drawNext();
+    render();
+    if(collides(piece.cells, piece.x, piece.y)) gameOver();
+  }
+
+  function startGame(){
+    clearInterval(timer);
+    grid = newGrid();
+    score=0; linesCleared=0; level=1;
+    holdType=null; piece=null;
+    nextType = randomType();
+    drawHold(); updateHUD();
+    state='playing'; show(null);
+    spawn();
+    sndStart();
+    timer = setInterval(tick, 500);
+  }
+
+  function tick(){
+    if(state!=='playing' || !piece) return;
+    var steps = softHeld ? 4 : 1;
+    for(var s=0;s<steps;s++){
+      if(!collides(piece.cells, piece.x, piece.y+1)) piece.y++;
+      else break;
+    }
+    render();
+    if(collides(piece.cells, piece.x, piece.y+1)) lockPiece();
+  }
+
+  function lockPiece(){
+    sndLock();
+    for(var i=0;i<piece.cells.length;i++){
+      var gx=piece.x+piece.cells[i][0], gy=piece.y+piece.cells[i][1];
+      if(gy>=0 && gy<ROWS && gx>=0 && gx<COLS) grid[gy][gx]=SHAPES[piece.type].color;
+    }
+    piece=null;
+    var full=[];
+    for(var y=0;y<ROWS;y++){ var ok=true; for(var x=0;x<COLS;x++) if(!grid[y][x]){ok=false;break;} if(ok) full.push(y); }
+    if(full.length){
+      var oldLevel = level;
+      score += [0,100,300,500,800][full.length] * level;
+      linesCleared += full.length;
+      level = Math.floor(linesCleared/10)+1;
+      for(var k=full.length-1;k>=0;k--) grid.splice(full[k],1);
+      while(grid.length<ROWS){ var r=[]; for(var x2=0;x2<COLS;x2++) r.push(null); grid.unshift(r); }
+      updateHUD();
+      sndClear(full.length);
+      if(level > oldLevel) setTimeout(sndLevelUp, 250);
+    }
+    spawn();
+  }
+
+  function gameOver(){
+    clearInterval(timer);
+    state='over';
+    if(score>best){ best=score; try{ localStorage.setItem('tetris_best', String(best)); }catch(e){} }
+    $('finalScore').textContent = score;
+    show('overScreen'); updateHUD();
+    sndGameOver();
+  }
+
+  function move(dx){
+    if(state!=='playing' || !piece) return;
+    if(!collides(piece.cells, piece.x+dx, piece.y)){ piece.x+=dx; sndMove(); render(); }
+  }
+  function rotate(){
+    if(state!=='playing' || !piece || piece.type==='O') return;
+    var rot = piece.cells.map(function(c){ return [c[1], -c[0]]; });
+    var minX=Math.min.apply(null, rot.map(function(c){return c[0];}));
+    var minY=Math.min.apply(null, rot.map(function(c){return c[1];}));
+    var norm = rot.map(function(c){ return [c[0]-minX, c[1]-minY]; });
+    var kicks=[[0,0],[-1,0],[1,0],[-2,0],[2,0]];
+    for(var i=0;i<kicks.length;i++){
+      if(!collides(norm, piece.x+kicks[i][0], piece.y+kicks[i][1])){
+        piece.cells=norm; piece.x+=kicks[i][0]; sndRotate(); render(); return;
+      }
+    }
+  }
+  function hardDrop(){
+    if(state!=='playing' || !piece) return;
+    var d=0;
+    while(!collides(piece.cells, piece.x, piece.y+1)){ piece.y++; d++; }
+    score += d*2; updateHUD();
+    sndHardDrop();
+    lockPiece(); // lockPiece će opet puštati sndLock — namerno blago
+  }
+  function doHold(){
+    if(state!=='playing' || !piece || !canHold) return;
+    var cur = piece.type;
+    if(!holdType){ holdType=cur; spawn(); }
+    else { var tmp=holdType; holdType=cur; piece=makePiece(tmp); render(); }
+    canHold=false; $('holdBtn').disabled=true; drawHold();
+    sndHold();
+  }
+  function pauseGame(){
+    if(state!=='playing') return;
+    state='paused'; clearInterval(timer); show('pauseScreen'); sndPause();
+  }
+  function resumeGame(){
+    if(state!=='paused') return;
+    state='playing'; show(null);
+    timer=setInterval(tick, Math.max(90, 500-(level-1)*45));
+    sndResume();
+  }
+
+  /* ===== CRTAČ ===== */
+  function resize(){
+    var wrap=$('boardWrap');
+    var r=wrap.getBoundingClientRect();
+    var w=r.width>50?r.width:360, h=r.height>50?r.height:560;
+    var dpr=Math.min(window.devicePixelRatio||1, 2);
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+    render();
+  }
+  function drawBlock(c, x, y, s, color){
+    c.fillStyle=color; c.fillRect(x+1,y+1,s-2,s-2);
+    c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(x+3,y+3,s*0.5,s*0.28);
+    c.strokeStyle='rgba(0,0,0,.45)'; c.lineWidth=1; c.strokeRect(x+1.5,y+1.5,s-3,s-3);
+  }
+  function drawMini(target, type){
+    target.clearRect(0,0,target.canvas.width,target.canvas.height);
+    if(!type) return;
+    var cells=SHAPES[type].cells;
+    var w=Math.max.apply(null,cells.map(function(c){return c[0];}))+1;
+    var h=Math.max.apply(null,cells.map(function(c){return c[1];}))+1;
+    var s=Math.min((target.canvas.width-20)/w, (target.canvas.height-10)/h);
+    var ox=(target.canvas.width-s*w)/2, oy=(target.canvas.height-s*h)/2;
+    for(var i=0;i<cells.length;i++) drawBlock(target, ox+cells[i][0]*s, oy+cells[i][1]*s, s, SHAPES[type].color);
+  }
+  function drawNext(){ drawMini(nextCtx, nextType); }
+  function drawHold(){ drawMini(holdCtx, holdType); }
+
+  function render(){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    var W=canvas.width/dpr, H=canvas.height/dpr;
+    if(!W||!H) return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#0a1030'; ctx.fillRect(0,0,W,H);
+    var s=Math.min(W/COLS, H/ROWS);
+    var ox=(W-s*COLS)/2, oy=(H-s*ROWS)/2;
+    ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=1;
+    for(var x=0;x<=COLS;x++){ ctx.beginPath(); ctx.moveTo(ox+x*s+.5,oy); ctx.lineTo(ox+x*s+.5,oy+s*ROWS); ctx.stroke(); }
+    for(var y=0;y<=ROWS;y++){ ctx.beginPath(); ctx.moveTo(ox,oy+y*s+.5); ctx.lineTo(ox+s*COLS,oy+y*s+.5); ctx.stroke(); }
+    if(grid) for(var gy=0;gy<ROWS;gy++) for(var gx=0;gx<COLS;gx++)
+      if(grid[gy][gx]) drawBlock(ctx, ox+gx*s, oy+gy*s, s, grid[gy][gx]);
+    if(piece){
+      var gy2=piece.y;
+      while(!collides(piece.cells, piece.x, gy2+1)) gy2++;
+      ctx.globalAlpha=0.3; ctx.strokeStyle=SHAPES[piece.type].color; ctx.lineWidth=2;
+      for(var i=0;i<piece.cells.length;i++)
+        if(gy2+piece.cells[i][1]>=0) ctx.strokeRect(ox+(piece.x+piece.cells[i][0])*s+1, oy+(gy2+piece.cells[i][1])*s+1, s-2, s-2);
+      ctx.globalAlpha=1;
+      for(var j=0;j<piece.cells.length;j++)
+        if(piece.y+piece.cells[j][1]>=0) drawBlock(ctx, ox+(piece.x+piece.cells[j][0])*s, oy+(piece.y+piece.cells[j][1])*s, s, SHAPES[piece.type].color);
+    }
+  }
+
+  /* ===== DOGAĐAJI ===== */
+  $('startBtn').addEventListener('click', startGame);
+  $('againBtn').addEventListener('click', startGame);
+  $('newBtn').addEventListener('click', function(){ if(state==='playing') startGame(); else show('startScreen'); });
+  $('pauseBtn').addEventListener('click', function(){ state==='paused' ? resumeGame() : pauseGame(); });
+  $('resumeBtn').addEventListener('click', resumeGame);
+  $('quitPauseBtn').addEventListener('click', function(){ clearInterval(timer); state='start'; piece=null; grid=newGrid(); updateHUD(); show('startScreen'); resize(); });
+  $('holdBtn').addEventListener('click', doHold);
+  $('soundBtn').addEventListener('click', function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? '🔊' : '🔇';
+    try{ localStorage.setItem('tetris_sound', soundOn ? '1' : '0'); }catch(e){}
+    if(soundOn){ ensureAudio(); sndResume(); } // test-zvuk
+  });
+
+  document.querySelectorAll('.ctl').forEach(function(btn){
+    var k=btn.getAttribute('data-k');
+    btn.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      if(k==='left') move(-1);
+      else if(k==='right') move(1);
+      else if(k==='rotate') rotate();
+      else if(k==='hard') hardDrop();
+      else if(k==='hold') doHold();
+      else if(k==='pause'){ state==='paused' ? resumeGame() : pauseGame(); }
+      else if(k==='soft') softHeld=true;
+    });
+    function off(e){ e.preventDefault(); if(k==='soft') softHeld=false; }
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointerleave', off);
+    btn.addEventListener('pointercancel', off);
+  });
+
+  window.addEventListener('keydown', function(e){
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].indexOf(e.key)>=0) e.preventDefault();
+    if(state==='start' && (e.key==='Enter'||e.key===' ')){ startGame(); return; }
+    if(state==='paused' && e.key==='Enter'){ resumeGame(); return; }
+    if(e.key==='p'||e.key==='P'){ state==='paused'?resumeGame():pauseGame(); return; }
+    if(e.key==='c'||e.key==='C'){ doHold(); return; }
+    if(state!=='playing') return;
+    if(e.key==='ArrowLeft') move(-1);
+    else if(e.key==='ArrowRight') move(1);
+    else if(e.key==='ArrowUp') rotate();
+    else if(e.key===' ') hardDrop();
+  });
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) pauseGame(); });
+
+  /* ===== INIT ===== */
+  grid = newGrid();
+  nextType = randomType();
+  updateHUD();
+  drawNext();
+  drawHold();
+  show('startScreen');
+  resize();
+  setTimeout(resize, 100);
+  window.addEventListener('load', function(){ resize(); });
+});
+</script>
+</body>
+</html>
