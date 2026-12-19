@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>TETRIS — Klasična igra</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#070a18}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#fff;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(600px 300px at 15% -10%,rgba(0,229,255,.18),transparent 60%),radial-gradient(600px 320px at 90% 110%,rgba(255,45,120,.15),transparent 60%),linear-gradient(180deg,#0a0f26,#05070f)}
+#app{height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px);gap:8px;max-width:520px;margin:0 auto;width:100%}
+header{display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;font-size:clamp(22px,6vw,32px);letter-spacing:1px}.logo span{color:#00e5ff}.logo b{color:#ff2d78}
+.tagline{font-size:11px;color:#9aa6d6;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.icon-btn{width:44px;height:44px;flex:0 0 44px;border-radius:14px;border:1px solid #28305e;background:linear-gradient(180deg,#1a2245,#121830);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-btn:active{transform:scale(.93)}
+#pauseBtn{background:linear-gradient(180deg,#ff8a00,#e85d04);font-size:15px;font-weight:900;border-color:#ff9f1c;width:auto;padding:0 12px;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.stat{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid #28305e;border-radius:14px;padding:7px 4px;text-align:center}
+.stat label{display:block;font-size:9px;letter-spacing:1.5px;color:#9aa6d6;text-transform:uppercase}
+.stat strong{display:block;font-size:clamp(16px,4.6vw,22px)}
+#playArea{flex:1;display:flex;gap:8px;min-height:0}
+#boardWrap{position:relative;flex:1;min-width:0;border-radius:18px;overflow:hidden;border:2px solid #33407c;background:#0a1030;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#side{display:flex;flex-direction:column;gap:8px;width:clamp(84px,24vw,112px);flex:0 0 clamp(84px,24vw,112px)}
+.box{background:linear-gradient(180deg,#1a2245,#121830);border:1px solid #28305e;border-radius:16px;padding:8px 6px;text-align:center}
+.box label{font-size:10px;letter-spacing:2px;color:#9aa6d6;text-transform:uppercase;display:block;margin-bottom:4px}
+.miniCanvas{width:100%;aspect-ratio:1/1;display:block}
+#holdBtn{width:100%;padding:9px 4px;border-radius:12px;border:1px solid #28305e;background:#0d1330;color:#fff;font-weight:800;cursor:pointer;margin-top:6px}
+#holdBtn:active{transform:scale(.95)}
+#holdBtn:disabled{opacity:.45}
+.levelBox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.levelBox strong{font-size:clamp(22px,6vw,30px);color:#ffd60a}
+.progressTrack{height:8px;background:#080c22;border-radius:99px;overflow:hidden;border:1px solid #28305e}
+#progressFill{height:100%;width:0%;background:linear-gradient(90deg,#00e5ff,#22ff88);transition:width .3s}
+.overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:18px;background:rgba(4,6,16,.88)}
+.hidden{display:none!important}
+.overlay h1{font-size:clamp(32px,10vw,50px);line-height:.95;font-weight:900}.overlay h1 span{color:#00e5ff}.overlay h1 em{font-style:normal;color:#ff2d78}
+.overlay p{color:#9aa6d6;font-size:14px;line-height:1.55;text-align:left}
+.bigBtn{padding:15px 30px;border:none;border-radius:18px;font-size:18px;font-weight:900;color:#061018;background:linear-gradient(180deg,#4ff3ff,#00b8e6);box-shadow:0 12px 26px rgba(0,229,255,.35);cursor:pointer;width:min(280px,85%)}
+.bigBtn:active{transform:scale(.95)}
+.pinkBtn{background:linear-gradient(180deg,#ff7aa8,#ff2d78);color:#fff}
+.ghostBtn{background:transparent;color:#fff;border:1px solid #28305e;box-shadow:none}
+#countdown{font-size:90px;font-weight:900;color:#ffd60a}
+.finalScore{font-size:48px;font-weight:900;color:#00e5ff}
+#controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ctl{height:clamp(56px,10.5dvh,68px);border-radius:18px;border:1px solid #28305e;background:linear-gradient(180deg,#232c5c,#121830);color:#fff;font-size:25px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 18px rgba(0,0,0,.4);cursor:pointer;touch-action:none}
+.ctl small{font-size:9px;letter-spacing:1.5px;color:#9aa6d6;text-transform:uppercase;font-weight:700}
+.ctl:active{background:linear-gradient(180deg,#00e5ff,#0090c8);color:#03141a;transform:scale(.95)}
+.ctl.danger{background:linear-gradient(180deg,#3a1f45,#24102e);border-color:#6b2d59}
+.ctl.danger:active{background:linear-gradient(180deg,#ff5c8a,#d9044f);color:#fff}
+.hint{font-size:11px;color:#9aa6d6;text-align:center}
+@media(max-height:700px){.hint{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div><div class="logo">TETRIS <span>◆</span></div><div class="tagline">Klasična igra blokova</div></div>
+    <button class="icon-btn" id="soundBtn">🔊</button>
+    <button class="icon-btn" id="newBtn">＋</button>
+    <button class="icon-btn" id="pauseBtn">❚❚ PAUZA</button>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><label>Poeni</label><strong id="scoreEl">0</strong></div>
+    <div class="stat"><label>Rekord</label><strong id="bestEl">0</strong></div>
+    <div class="stat"><label>Nivo</label><strong id="levelEl">1</strong></div>
+    <div class="stat"><label>Redovi</label><strong id="linesEl">0</strong></div>
+  </div>
+
+  <div id="playArea">
+    <div id="boardWrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="overlay" id="startScreen">
+        <h1>TETRIS<br><span>BLOKOVI</span> <em>◆</em></h1>
+        <p style="text-align:center">Padaju blokovi od 4 kvadrata.<br>Pomeraj, rotiraj i popuni <b style="color:#fff">ceo red</b> —<br>tada red nestaje!</p>
+        <button class="bigBtn" id="startBtn">▶ NOVA IGRA</button>
+        <p>← → pomeranje &nbsp;•&nbsp; ↻ rotacija<br>↓ brže spuštanje &nbsp;•&nbsp; ⇊ trenutno spuštanje<br>H čuvanje oblika</p>
+        <p style="text-align:center">Rekord: <b id="startBest" style="color:#ffd60a">0</b></p>
+      </div>
+
+      <div class="overlay hidden" id="pauseScreen">
+        <h1><span>❚❚</span> PAUZA</h1>
+        <p style="text-align:center">Poeni: <b id="pauseScore" style="color:#fff">0</b> • Nivo: <b id="pauseLevel" style="color:#fff">1</b></p>
+        <button class="bigBtn" id="resumeBtn">▶ NASTAVI</button>
+        <button class="bigBtn ghostBtn" id="quitPauseBtn">✕ PREKINI IGRO</button>
+      </div>
+
+      <div class="overlay hidden" id="countScreen">
+        <div id="countdown">3</div><p style="text-align:center">Pripremi se...</p>
+      </div>
+
+      <div class="overlay hidden" id="overScreen">
+        <h1 style="color:#ff4d6d">GAME<br>OVER</h1>
+        <p style="text-align:center">Finalni rezultat</p>
+        <div class="finalScore" id="finalScore">0</div>
+        <p id="newRecordMsg" style="text-align:center"></p>
+        <p style="text-align:center">Nivo: <b id="finalLevel" style="color:#fff">1</b> • Redovi: <b id="finalLines" style="color:#fff">0</b></p>
+        <button class="bigBtn pinkBtn" id="againBtn">↻ IGRAJ PONOVO</button>
+      </div>
+    </div>
+
+    <div id="side">
+      <div class="box"><label>Sledeći</label><canvas class="miniCanvas" id="nextCanvas" width="120" height="120"></canvas></div>
+      <div class="box"><label>Sačuvano</label><canvas class="miniCanvas" id="holdCanvas" width="120" height="120"></canvas><button id="holdBtn">H &nbsp; HOLD</button></div>
+      <div class="box levelBox"><label>Nivo</label><strong id="levelBig">1</strong><div class="progressTrack"><div id="progressFill"></div></div><div id="levelBoxSmall" style="font-size:11px;color:#9aa6d6">0 / 10 redova</div></div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button class="ctl" data-key="left">←<small>Levo</small></button>
+    <button class="ctl" data-key="rotate">↻<small>Rotiraj</small></button>
+    <button class="ctl" data-key="right">→<small>Desno</small></button>
+    <button class="ctl" data-key="soft">↓<small>Dole</small></button>
+    <button class="ctl danger" data-key="hard">⇊<small>Spusti</small></button>
+    <button class="ctl" data-key="hold">H<small>Čuvaj</small></button>
+    <button class="ctl" data-key="pause">❚❚<small>Pauza</small></button>
+    <button class="ctl" data-key="down2">⚡<small>Brzo ↓</small></button>
+  </div>
+  <div class="hint">Drži ← → ili ↓ &nbsp;•&nbsp; Računar: Strelice, Space, C, P</div>
+</div>
+
+<script>
+'use strict';
+const COLS=10, ROWS=20;
+const canvas=document.getElementById('gameCanvas'), ctx=canvas.getContext('2d');
+const nextCtx=document.getElementById('nextCanvas').getContext('2d');
+const holdCtx=document.getElementById('holdCanvas').getContext('2d');
+
+// Klasični tetramini — 4 kvadrata svaki
+const SHAPES={
+  I:{color:'#00e5ff', cells:[[0,1],[1,1],[2,1],[3,1]]},
+  J:{color:'#4f6bff', cells:[[0,1],[1,1],[2,1],[2,0]]},
+  L:{color:'#ff8a1e', cells:[[0,1],[1,1],[2,1],[0,0]]},
+  O:{color:'#ffd60a', cells:[[1,0],[2,0],[1,1],[2,1]]},
+  S:{color:'#22ff88', cells:[[1,0],[2,0],[0,1],[1,1]]},
+  T:{color:'#c77dff', cells:[[1,0],[0,1],[1,1],[2,1]]},
+  Z:{color:'#ff2d78', cells:[[0,0],[1,0],[1,1],[2,1]]}
+};
+const TYPES=Object.keys(SHAPES);
+let best=0; try{ best=parseInt(localStorage.getItem('tetris_best')||'0',10)||0; }catch(e){}
+
+let grid=newGrid(), piece=null, nextType=null, holdType=null, canHold=true;
+let score=0, linesCleared=0, level=1, state='start'; // start, playing, paused, countdown, clearing, over
+let bag=[], dropAcc=0, softAcc=0, lastTime=0, lockTimer=0;
+let clearingRows=[], clearStart=0, countInterval=null, soundOn=true, audioCtx=null;
+const held={left:false,right:false,soft:false};
+let moveTimer=null;
+
+function newGrid(){ return Array.from({length:ROWS},()=>Array(COLS).fill(null)); }
+function show(id){ document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden')); if(id) document.getElementById(id).classList.remove('hidden'); }
+function updateHUD(){
+  scoreEl.textContent=score; bestEl.textContent=Math.max(best,score);
+  levelEl.textContent=level; linesEl.textContent=linesCleared; levelBig.textContent=level;
+  startBest.textContent=best; progressFill.style.width=(linesCleared%10*10)+'%';
+  levelBoxSmall.textContent=(linesCleared%10)+' / 10 redova';
+}
+const $=id=>document.getElementById(id);
+const scoreEl=$('scoreEl'),bestEl=$('bestEl'),levelEl=$('levelEl'),linesEl=$('linesEl'),
+      levelBig=$('levelBig'),startBest=$('startBest'),progressFill=$('progressFill'),levelBoxSmall=$('levelBoxSmall');
+
+function beep(f,d=0.07,v=0.05){
+  if(!soundOn) return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type='square'; o.frequency.value=f; g.gain.setValueAtTime(v,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+d);
+  }catch(e){}
+}
+function drawBag(){ bag=TYPES.slice(); for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [bag[i],bag[j]]=[bag[j],bag[i]];} }
+function nextFromBag(){ if(!bag.length) drawBag(); return bag.pop(); }
+
+function makePiece(type){
+  const cells=SHAPES[type].cells.map(c=>c.slice());
+  const w=Math.max(...cells.map(c=>c[0]))+1;
+  return {type, cells, x:Math.round((COLS-w)/2), y: type==='I' ? 0 : -1};
+}
+function collides(cells,x,y){
+  for(const [cx,cy] of cells){
+    const gx=x+cx, gy=y+cy;
+    if(gx<0||gx>=COLS||gy>=ROWS) return true;
+    if(gy>=0 && grid[gy][gx]) return true;
+  }
+  return false;
+}
+function isGrounded(){ return piece && collides(piece.cells,piece.x,piece.y+1); }
+
+function spawn(){
+  piece=makePiece(nextType || nextFromBag());
+  nextType=nextFromBag(); canHold=true; lockTimer=0; dropAcc=0;
+  $('holdBtn').disabled=false; drawNext();
+  if(collides(piece.cells,piece.x,piece.y)) gameOver();
+}
+function startGame(){
+  if((state==='playing'||state==='clearing') && !confirm('Prekinuti trenutnu igru i početi novu?')) return;
+  clearInterval(countInterval);
+  grid=newGrid(); score=0; linesCleared=0; level=1; holdType=null; bag=[];
+  nextType=nextFromBag(); piece=null; dropAcc=0; lockTimer=0;
+  drawHold(); updateHUD(); state='playing'; show(null); spawn();
+}
+function gameOver(){
+  state='over';
+  $('finalScore').textContent=score; $('finalLevel').textContent=level; $('finalLines').textContent=linesCleared;
+  const rec=score>best;
+  if(rec){ best=score; try{localStorage.setItem('tetris_best',String(best));}catch(e){} }
+  $('newRecordMsg').innerHTML=rec?'<b style="color:#ffd60a">🏆 NOVI REKORD!</b>':'';
+  show('overScreen'); updateHUD(); beep(140,.35,.07);
+}
+function pauseGame(){
+  if(state!=='playing') return;
+  state='paused'; $('pauseScore').textContent=score; $('pauseLevel').textContent=level; show('pauseScreen');
+}
+function resumeCountdown(){
+  if(state!=='paused') return;
+  clearInterval(countInterval); state='countdown'; show('countScreen');
+  let n=3; const el=$('countdown'); el.textContent=n; beep(440,.1);
+  countInterval=setInterval(()=>{
+    n--;
+    if(n<=0){ clearInterval(countInterval); state='playing'; show(null); lastTime=performance.now(); dropAcc=0; }
+    else { el.textContent=n; beep(440,.1); }
+  },650);
+}
+function move(dx){
+  if(state!=='playing'||!piece) return;
+  if(!collides(piece.cells,piece.x+dx,piece.y)){ piece.x+=dx; if(isGrounded()) lockTimer=0; beep(300,.03,.02); }
+}
+function rotate(){
+  if(state!=='playing'||!piece||piece.type==='O') return;
+  const rot=piece.cells.map(([x,y])=>[y,-x]);
+  const minX=Math.min(...rot.map(c=>c[0])), minY=Math.min(...rot.map(c=>c[1]));
+  const norm=rot.map(([x,y])=>[x-minX,y-minY]);
+  // Wall-kicks uz ivice
+  for(const [kx,ky] of [[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1]]){
+    if(!collides(norm,piece.x+kx,piece.y+ky)){
+      piece.cells=norm; piece.x+=kx; piece.y+=ky;
+      if(isGrounded()) lockTimer=0;
+      beep(440,.05); return;
+    }
+  }
+}
+function softStep(){
+  if(!piece) return false;
+  if(!collides(piece.cells,piece.x,piece.y+1)){ piece.y++; score++; updateHUD(); return true; }
+  return false;
+}
+function hardDrop(){
+  if(state!=='playing'||!piece) return;
+  let d=0; while(!collides(piece.cells,piece.x,piece.y+1)){ piece.y++; d++; }
+  score+=d*2; updateHUD(); beep(180,.12,.07); lockPiece();
+}
+function doHold(){
+  if(state!=='playing'||!piece||!canHold) return;
+  const current=piece.type;
+  if(!holdType){ holdType=current; piece=null; spawn(); canHold=false; }
+  else { const tmp=holdType; holdType=current; piece=makePiece(tmp); lockTimer=0; dropAcc=0; }
+  canHold=false; $('holdBtn').disabled=true; drawHold(); beep(520,.06);
+}
+function lockPiece(){
+  if(!piece) return;
+  for(const [cx,cy] of piece.cells){
+    const gx=piece.x+cx, gy=piece.y+cy;
+    if(gy>=0&&gy<ROWS&&gx>=0&&gx<COLS) grid[gy][gx]=SHAPES[piece.type].color;
+  }
+  piece=null; lockTimer=0;
+  const full=[]; for(let y=0;y<ROWS;y++) if(grid[y].every(c=>c)) full.push(y);
+  if(full.length){
+    state='clearing'; clearingRows=full; clearStart=performance.now();
+    score+=[0,100,300,500,800][full.length]*level;
+    linesCleared+=full.length; level=Math.floor(linesCleared/10)+1;
+    updateHUD(); beep(660+full.length*120,.15,.07);
+  } else spawn();
+}
+function finishClear(){
+  clearingRows.forEach(y=>grid.splice(y,1));
+  while(grid.length<ROWS) grid.unshift(Array(COLS).fill(null));
+  clearingRows=[]; state='playing'; spawn();
+}
+
+function resize(){
+  const r=$('boardWrap').getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  canvas.width=Math.max(200,Math.round(r.width*dpr));
+  canvas.height=Math.max(400,Math.round(r.height*dpr));
+}
+window.addEventListener('resize',resize);
+window.addEventListener('orientationchange',()=>setTimeout(resize,200));
+
+function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function drawBlock(c,x,y,s,color,alpha=1){
+  const p=s*0.06; c.save(); c.globalAlpha=alpha;
+  const g=c.createLinearGradient(x,y,x,y+s);
+  g.addColorStop(0,'rgba(255,255,255,.55)'); g.addColorStop(.35,color); g.addColorStop(1,color);
+  roundRect(c,x+p,y+p,s-p*2,s-p*2,s*0.22); c.fillStyle=g; c.fill();
+  c.strokeStyle='rgba(0,0,0,.4)'; c.lineWidth=Math.max(1,s*0.05); c.stroke();
+  c.fillStyle='rgba(255,255,255,.25)'; roundRect(c,x+p*2,y+p*2,(s-p*2)*.5,(s-p*2)*.32,s*.12); c.fill();
+  c.restore();
+}
+function drawMini(target,type){
+  target.clearRect(0,0,120,120);
+  if(!type) return;
+  const cells=SHAPES[type].cells;
+  const w=Math.max(...cells.map(c=>c[0]))+1, h=Math.max(...cells.map(c=>c[1]))+1;
+  const s=Math.min(70/w,70/h), ox=(120-s*w)/2, oy=(120-s*h)/2;
+  cells.forEach(([cx,cy])=>drawBlock(target,ox+cx*s,oy+cy*s,s,SHAPES[type].color));
+}
+function drawNext(){ drawMini(nextCtx,nextType); }
+function drawHold(){ drawMini(holdCtx,holdType); }
+
+function render(now){
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  const w=canvas.width/dpr, h=canvas.height/dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#0a1030'; ctx.fillRect(0,0,w,h);
+  const cw=w/COLS, ch=h/ROWS, s=Math.min(cw,ch);
+  const ox=(w-s*COLS)/2, oy=(h-s*ROWS)/2;
+  // diskretna mreža — prazno polje je TAMNO
+  ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.lineWidth=1;
+  for(let x=0;x<=COLS;x++){ ctx.beginPath(); ctx.moveTo(ox+x*s+.5,oy); ctx.lineTo(ox+x*s+.5,oy+s*ROWS); ctx.stroke(); }
+  for(let y=0;y<=ROWS;y++){ ctx.beginPath(); ctx.moveTo(ox,oy+y*s+.5); ctx.lineTo(ox+s*COLS,oy+y*s+.5); ctx.stroke(); }
+  // zaključani blokovi
+  grid.forEach((row,y)=>row.forEach((col,x)=>{ if(col) drawBlock(ctx,ox+x*s,oy+y*s,s,col); }));
+  // animacija brisanja reda
+  if(state==='clearing'){
+    const t=Math.min(1,(now-clearStart)/280);
+    clearingRows.forEach(y=>{ ctx.fillStyle=`rgba(255,255,255,${0.7*(1-t)})`; ctx.fillRect(ox,oy+y*s,s*COLS,s); });
+  }
+  if(piece && (state==='playing'||state==='paused'||state==='countdown')){
+    // senka / ghost — gde će pasti
+    let gy=piece.y; while(!collides(piece.cells,piece.x,gy+1)) gy++;
+    if(gy!==piece.y){
+      ctx.save(); ctx.globalAlpha=.22; ctx.strokeStyle=SHAPES[piece.type].color; ctx.lineWidth=2;
+      piece.cells.forEach(([cx,cy])=>{ roundRect(ctx,ox+(piece.x+cx)*s+1,oy+(gy+cy)*s+1,s-2,s-2,s*.2); ctx.stroke(); });
+      ctx.restore();
+    }
+    // treperenje kad je spreman za zaključavanje
+    const blink=isGrounded() && lockTimer>200 && Math.floor(now/90)%2===0;
+    piece.cells.forEach(([cx,cy])=>{ if(piece.y+cy>=0) drawBlock(ctx,ox+(piece.x+cx)*s,oy+(piece.y+cy)*s,s,SHAPES[piece.type].color,blink?.5:1); });
+  }
+}
+function dropInterval(){ return Math.max(70, 650-(level-1)*60); }
+
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(100, now-(lastTime||now)); lastTime=now;
+  if(state==='clearing'){ if(now-clearStart>=280) finishClear(); render(now); return; }
+  if(state!=='playing'||!piece){ render(now); return; }
+
+  // kontinuirano pomeranje levo/desno
+  if(held.left && !moveTimer) moveTimer=setInterval(()=>move(-1),65);
+  if(!held.left && !held.right && moveTimer){ clearInterval(moveTimer); moveTimer=null; }
+  if(held.right && !moveTimer) moveTimer=setInterval(()=>move(1),65);
+
+  // ubrzano spuštanje dole (držanjem)
+  if(held.soft){
+    softAcc+=dt;
+    while(softAcc>=50){ softAcc-=50; if(!softStep()) break; }
+    if(isGrounded()){ lockTimer+=dt; if(lockTimer>=420) lockPiece(); }
+    else lockTimer=0;
+    render(now); return;
+  }
+  softAcc=0;
+
+  dropAcc+=dt;
+  if(dropAcc>=dropInterval()){
+    dropAcc=0;
+    if(!collides(piece.cells,piece.x,piece.y+1)){ piece.y++; lockTimer=0; }
+  }
+  if(isGrounded()){ lockTimer+=dt; if(lockTimer>=420) lockPiece(); }
+  else lockTimer=0;
+  render(now);
+}
+
+// DUGMAD — multitouch (pointer events)
+document.querySelectorAll('.ctl').forEach(btn=>{
+  const k=btn.dataset.key;
+  btn.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(k==='left'){ held.left=true; move(-1); }
+    if(k==='right'){ held.right=true; move(1); }
+    if(k==='soft'||k==='down2') held.soft=true;
+    if(k==='rotate') rotate();
+    if(k==='hard') hardDrop();
+    if(k==='hold') doHold();
+    if(k==='pause'){ state==='paused' ? resumeCountdown() : pauseGame(); }
+  });
+  const release=e=>{ e.preventDefault(); if(k==='left') held.left=false; if(k==='right') held.right=false; if(k==='soft'||k==='down2') held.soft=false; };
+  btn.addEventListener('pointerup',release);
+  btn.addEventListener('pointerleave',release);
+  btn.addEventListener('pointercancel',release);
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+});
+
+$('holdBtn').addEventListener('click',doHold);
+$('pauseBtn').addEventListener('click',()=> state==='paused' ? resumeCountdown() : pauseGame());
+$('resumeBtn').addEventListener('click',resumeCountdown);
+$('quitPauseBtn').addEventListener('click',()=>{ clearInterval(countInterval); state='start'; piece=null; grid=newGrid(); updateHUD(); show('startScreen'); });
+$('startBtn').addEventListener('click',startGame);
+$('againBtn').addEventListener('click',startGame);
+$('newBtn').addEventListener('click',()=>{ if(state==='playing'||state==='clearing') startGame(); else { piece=null; grid=newGrid(); show('startScreen'); } });
+$('soundBtn').addEventListener('click',function(){ soundOn=!soundOn; this.textContent=soundOn?'🔊':'🔇'; });
+
+// TASTATURA
+window.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  if(state==='start' && (e.key==='Enter'||e.key===' ')){ startGame(); return; }
+  if(state==='over' && e.key==='Enter'){ startGame(); return; }
+  if((e.key==='p'||e.key==='P') || (state==='paused'&&e.key==='Enter')){ state==='paused'?resumeCountdown():pauseGame(); return; }
+  if(e.key==='c'||e.key==='C'){ doHold(); return; }
+  if(state!=='playing'||e.repeat) return;
+  if(e.key==='ArrowLeft') move(-1);
+  else if(e.key==='ArrowRight') move(1);
+  else if(e.key==='ArrowUp'||e.key==='x'||e.key==='X') rotate();
+  else if(e.key===' ') hardDrop();
+});
+
+// Auto-pauza kad telefon dobije poziv / aplikacija se sakrije
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && state==='playing') pauseGame(); });
+window.addEventListener('blur',()=>{ held.left=held.right=held.soft=false; if(state==='playing') pauseGame(); });
+
+resize(); updateHUD(); drawNext(); drawHold();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
