@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>BLOCKFALL — Premium Tetris</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#070a18; --panel:#121830; --panel2:#1a2245; --line:#28305e;
+  --cyan:#00e5ff; --pink:#ff2d78; --yellow:#ffd60a; --green:#22ff88;
+  --text:#ffffff; --muted:#9aa6d6;
+}
+html,body{height:100%;overscroll-behavior:none;background:var(--bg)}
+body{
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);
+  height:100dvh;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:
+    radial-gradient(600px 300px at 15% -10%, rgba(0,229,255,.22), transparent 60%),
+    radial-gradient(600px 320px at 90% 110%, rgba(255,45,120,.20), transparent 60%),
+    linear-gradient(180deg,#0a0f26,#05070f);
+}
+#app{height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px);gap:8px;max-width:520px;margin:0 auto;width:100%}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{font-weight:900;font-size:clamp(22px,6vw,32px);letter-spacing:1px;line-height:1}
+.logo span{color:var(--cyan)} .logo b{color:var(--pink)}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.icon-btn{
+  width:44px;height:44px;flex:0 0 44px;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));color:#fff;font-size:20px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)
+}
+.icon-btn:active{transform:scale(.93);filter:brightness(1.4)}
+#pauseBtn{border-color:#ff9f1c;background:linear-gradient(180deg,#ff8a00,#e85d04);font-size:17px;font-weight:900;letter-spacing:.5px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px}
+.stat{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:14px;padding:7px 4px;text-align:center;min-width:0}
+.stat label{display:block;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.stat strong{display:block;font-size:clamp(16px,4.6vw,22px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* PLAY AREA */
+#playArea{flex:1;display:flex;gap:8px;min-height:0}
+#boardWrap{
+  position:relative;flex:1;min-width:0;border-radius:18px;overflow:hidden;
+  border:2px solid #33407c;box-shadow:0 0 0 4px rgba(0,229,255,.08),0 18px 40px rgba(0,0,0,.55), inset 0 0 30px rgba(0,229,255,.06);
+  background:#0a1030;
+}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+#side{display:flex;flex-direction:column;gap:8px;width:clamp(82px,24vw,112px);flex:0 0 clamp(82px,24vw,112px)}
+.box{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:8px 6px;text-align:center}
+.box label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:4px}
+.miniCanvas{width:100%;aspect-ratio:1/1;display:block}
+#holdBtn{width:100%;padding:9px 4px;border-radius:12px;border:1px solid var(--line);background:#0d1330;color:#fff;font-weight:800;cursor:pointer}
+#holdBtn:active{transform:scale(.95);filter:brightness(1.5)}
+#holdBtn:disabled{opacity:.45}
+.levelBox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.levelBox strong{font-size:clamp(22px,6vw,30px);color:var(--yellow)}
+.progressTrack{height:8px;background:#080c22;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+#progressFill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .3s}
+#levelBoxSmall{font-size:11px;color:var(--muted)}
+
+/* OVERLAYS */
+.overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:18px;background:rgba(4,6,16,.82);backdrop-filter:blur(6px)}
+.hidden{display:none!important}
+.overlay h1{font-size:clamp(34px,10vw,52px);line-height:.95;font-weight:900;letter-spacing:1px}
+.overlay h1 span{color:var(--cyan)} .overlay h1 em{font-style:normal;color:var(--pink)}
+.overlay p{color:var(--muted);font-size:14px;line-height:1.5}
+.bigBtn{padding:16px 34px;border:none;border-radius:18px;font-size:19px;font-weight:900;letter-spacing:1px;color:#061018;background:linear-gradient(180deg,#4ff3ff,#00b8e6);box-shadow:0 12px 26px rgba(0,229,255,.35), inset 0 2px 0 rgba(255,255,255,.6);cursor:pointer;width:min(280px,85%)}
+.bigBtn:active{transform:scale(.95)}
+.pinkBtn{background:linear-gradient(180deg,#ff7aa8,#ff2d78);color:#fff;box-shadow:0 12px 26px rgba(255,45,120,.35), inset 0 2px 0 rgba(255,255,255,.4)}
+.ghostBtn{background:transparent;color:#fff;border:1px solid var(--line);box-shadow:none}
+#countdown{font-size:92px;font-weight:900;color:var(--yellow);text-shadow:0 0 30px rgba(255,214,10,.6)}
+.finalScore{font-size:48px;font-weight:900;color:var(--cyan)}
+
+/* CONTROLS */
+#controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ctl{
+  height:clamp(58px,11dvh,72px);border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#232c5c,#121830);color:#fff;font-size:26px;font-weight:900;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  box-shadow:0 8px 18px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.15);cursor:pointer;touch-action:none
+}
+.ctl small{font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.ctl.active,.ctl:active{background:linear-gradient(180deg,#00e5ff,#0090c8);color:#03141a;transform:scale(.95);box-shadow:0 0 22px rgba(0,229,255,.7)}
+.ctl.danger{background:linear-gradient(180deg,#3a1f45,#24102e);border-color:#6b2d59}
+.ctl.danger.active{background:linear-gradient(180deg,#ff5c8a,#d9044f);color:#fff;box-shadow:0 0 22px rgba(255,45,120,.7)}
+.hint{font-size:11px;color:var(--muted);text-align:center}
+@media (max-height:700px){ .hint{display:none} .ctl{height:54px} }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div>
+      <div class="logo">BLOCK<span>FALL</span> <b>◆</b></div>
+      <div class="tagline">Premium Geometry Game</div>
+    </div>
+    <button class="icon-btn" id="soundBtn" aria-label="Zvuk">🔊</button>
+    <button class="icon-btn" id="newBtn" aria-label="Nova igra">＋</button>
+    <button class="icon-btn" id="pauseBtn">❚❚ PAUZA</button>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><label>Poeni</label><strong id="scoreEl">0</strong></div>
+    <div class="stat"><label>Rekord</label><strong id="bestEl">0</strong></div>
+    <div class="stat"><label>Nivo</label><strong id="levelEl">1</strong></div>
+    <div class="stat"><label>Redovi</label><strong id="linesEl">0</strong></div>
+  </div>
+
+  <div id="playArea">
+    <div id="boardWrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- START -->
+      <div class="overlay" id="startScreen">
+        <h1>BLOCK<br><span>FALL</span> <em>◆</em></h1>
+        <p>Rotiraj, spuštaј i uklanjaj redove.<br>Rekord: <b id="startBest">0</b> poena.</p>
+        <button class="bigBtn" id="startBtn">▶ NOVA IGRA</button>
+        <button class="bigBtn ghostBtn" id="howBtn">? KAKO SE IGRA</button>
+        <p style="font-size:12px">Tastatura: Strelice • Space • C • P</p>
+      </div>
+
+      <!-- HOW -->
+      <div class="overlay hidden" id="howScreen">
+        <h1 style="font-size:34px">KAKO SE<br><span>IGRA?</span></h1>
+        <p style="text-align:left;line-height:1.9;font-size:14px">
+          ← → &nbsp; pomeraj blok<br>
+          ↻ &nbsp; rotiraj blok<br>
+          ↓ &nbsp; brže spuštanje (drži)<br>
+          ⇊ &nbsp; trenutno spuštanje<br>
+          H &nbsp; sačuvaj / zameni oblik<br>
+          ❚❚ &nbsp; pauza
+        </p>
+        <button class="bigBtn" id="backBtn">← NAZAD</button>
+      </div>
+
+      <!-- PAUSE -->
+      <div class="overlay hidden" id="pauseScreen">
+        <h1><span>❚❚</span> PAUZA</h1>
+        <p>Poeni: <b id="pauseScore">0</b> &nbsp;•&nbsp; Nivo: <b id="pauseLevel">1</b></p>
+        <button class="bigBtn" id="resumeBtn">▶ NASTAVI</button>
+        <button class="bigBtn ghostBtn" id="quitPauseBtn">✕ PREKINI IGRO</button>
+      </div>
+
+      <!-- COUNTDOWN -->
+      <div class="overlay hidden" id="countScreen">
+        <div id="countdown">3</div>
+        <p>Pripremi prste...</p>
+      </div>
+
+      <!-- GAME OVER -->
+      <div class="overlay hidden" id="overScreen">
+        <h1 style="color:#ff4d6d">GAME<br>OVER</h1>
+        <p>Finalni rezultat</p>
+        <div class="finalScore" id="finalScore">0</div>
+        <p id="newRecordMsg"></p>
+        <p>Nivo: <b id="finalLevel">1</b> &nbsp;•&nbsp; Redovi: <b id="finalLines">0</b></p>
+        <button class="bigBtn pinkBtn" id="againBtn">↻ IGRAJ PONOVO</button>
+      </div>
+    </div>
+
+    <div id="side">
+      <div class="box"><label>Sledeći</label><canvas class="miniCanvas" id="nextCanvas" width="120" height="120"></canvas></div>
+      <div class="box"><label>Sačuvano</label><canvas class="miniCanvas" id="holdCanvas" width="120" height="120"></canvas>
+        <button id="holdBtn" style="margin-top:6px">H &nbsp; HOLD</button>
+      </div>
+      <div class="box levelBox">
+        <label>Nivo</label><strong id="levelBig">1</strong>
+        <div class="progressTrack"><div id="progressFill"></div></div>
+        <div id="levelBoxSmall">0 / 10 redova</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button class="ctl" data-key="left">←<small>Levo</small></button>
+    <button class="ctl" data-key="rotate">↻<small>Rotiraj</small></button>
+    <button class="ctl" data-key="right">→<small>Desno</small></button>
+    <button class="ctl" data-key="soft">↓<small>Dole</small></button>
+    <button class="ctl danger" data-key="hard">⇊<small>Spušti</small></button>
+    <button class="ctl" data-key="hold">H<small>Čuvaj</small></button>
+    <button class="ctl" data-key="pause">❚❚<small>Pauza</small></button>
+    <button class="ctl" data-key="drop2">⚡<small>Brzo ↓</small></button>
+  </div>
+  <div class="hint">Drži ← → ili ↓ za kontinuirano kretanje • Multitouch podrška</div>
+</div>
+
+<script>
+'use strict';
+const COLS=10, ROWS=20;
+const canvas=document.getElementById('gameCanvas'), ctx=canvas.getContext('2d');
+const nextC=document.getElementById('nextCanvas').getContext('2d');
+const holdC=document.getElementById('holdCanvas').getContext('2d');
+
+const SHAPES={
+  I:{color:'#00e5ff', cells:[[0,1],[1,1],[2,1],[3,1]]},
+  J:{color:'#4f6bff', cells:[[0,1],[1,1],[2,1],[2,0]]},
+  L:{color:'#ff8a1e', cells:[[0,1],[1,1],[2,1],[0,0]]},
+  O:{color:'#ffd60a', cells:[[1,0],[2,0],[1,1],[2,1]]},
+  S:{color:'#22ff88', cells:[[1,0],[2,0],[0,1],[1,1]]},
+  T:{color:'#c77dff', cells:[[1,0],[0,1],[1,1],[2,1]]},
+  Z:{color:'#ff2d78', cells:[[0,0],[1,0],[1,1],[2,1]]},
+};
+const KEYS=Object.keys(SHAPES);
+let best=parseInt(localStorage.getItem('blockfall_best')||'0',10)||0;
+
+let grid=[], piece=null, nextPiece=null, holdPiece=null, canHold=true;
+let score=0, linesCleared=0, level=1, state='start'; // start|playing|paused|countdown|over|clearing
+let dropTimer=0, lastTime=0, lockTimer=0, lockResets=0;
+let clearingRows=[], clearAnimStart=0;
+let bag=[]; let soundOn=true; let audioCtx=null;
+const keysDown={left:false,right:false,soft:false};
+let moveCooldown=0;
+
+function show(id){document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden')); if(id) document.getElementById(id).classList.remove('hidden');}
+function updateHUD(){
+  document.getElementById('scoreEl').textContent=score;
+  document.getElementById('bestEl').textContent=Math.max(best,score);
+  document.getElementById('levelEl').textContent=level;
+  document.getElementById('linesEl').textContent=linesCleared;
+  document.getElementById('levelBig').textContent=level;
+  document.getElementById('startBest').textContent=best;
+  const inLevel=linesCleared%10;
+  document.getElementById('progressFill').style.width=(inLevel*10)+'%';
+  document.getElementById('levelBoxSmall').textContent=`${inLevel} / 10 redova`;
+}
+function beep(freq,dur=0.07,type='square',vol=0.05){
+  if(!soundOn) return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function newGrid(){return Array.from({length:ROWS},()=>Array(COLS).fill(null));}
+function drawBag(){bag=KEYS.slice(); for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}
+function drawType(){ if(!bag.length) drawBag(); return bag.pop(); }
+function makePiece(type){
+  const s=SHAPES[type];
+  // normalize: find min x/y
+  let minX=Math.min(...s.cells.map(c=>c[0])), minY=Math.min(...s.cells.map(c=>c[1]));
+  let cells=s.cells.map(c=>[c[0]-minX,c[1]-minY]);
+  return {type, cells, x:Math.floor(COLS/2)-Math.floor(cells[0].length? Math.max(...cells.map(c=>c[0]))/2 :0), y:type==='I'?1:0};
+}
+// Better spawn centered by width
+function makePieceCentered(type){
+  const p=makePiece(type);
+  const w=Math.max(...p.cells.map(c=>c[0]))+1;
+  p.x=Math.round((COLS-w)/2); p.y = type==='O'?0:1;
+  return p;
+}
+function collides(cells,x,y){
+  return cells.some(([cx,cy])=>{
+    const gx=x+cx, gy=y+cy;
+    return gx<0||gx>=COLS||gy>=ROWS||(gy>=0&&grid[gy][gx]!==null);
+  });
+}
+function spawn(){
+  piece=makePieceCentered(nextPiece||drawType());
+  nextPiece=drawType(); canHold=true; lockTimer=0; lockResets=0;
+  drawNext(); document.getElementById('holdBtn').disabled=false;
+  if(collides(piece.cells,piece.x,piece.y)){
+    state='over'; show('overScreen');
+    document.getElementById('finalScore').textContent=score;
+    document.getElementById('finalLevel').textContent=level;
+    document.getElementById('finalLines').textContent=linesCleared;
+    const isRec=score>best;
+    if(isRec){best=score;localStorage.setItem('blockfall_best',String(best));}
+    document.getElementById('newRecordMsg').innerHTML=isRec?'<b style="color:#ffd60a">🏆 NOVI REKORD!</b>':'';
+    updateHUD(); beep(140,.35,'sawtooth',.07);
+  }
+}
+function doHold(){
+  if(state!=='playing'||!piece||!canHold) return;
+  const cur=piece.type;
+  if(!holdPiece){ holdPiece=cur; piece=null; spawnWithoutNext(); }
+  else { const tmp=holdPiece; holdPiece=cur; piece=makePieceCentered(tmp); canHold=false; lockTimer=0; }
+  canHold = !!(holdPiece && false); // handled below
+  if(holdPiece && piece && piece.type!==undefined){
+    // if swapped, canHold stays false until next spawn
+    if(!piece._fresh) {}
+  }
+  // Proper flag: after hold, disable until next piece spawns
+  document.getElementById('holdBtn').disabled=true;
+  drawHold(); beep(520,.06);
+}
+// spawn helper for first hold (keeps current next)
+function spawnWithoutNext(){
+  piece=makePieceCentered(drawType()); canHold=false; lockTimer=0;
+  drawHold();
+}
+function move(dx){
+  if(state!=='playing'||!piece) return;
+  if(!collides(piece.cells,piece.x+dx,piece.y)){
+    piece.x+=dx; resetLockIfGrounded(); beep(300,.03,'square',.025);
+  }
+}
+function rotate(){
+  if(state!=='playing'||!piece||piece.type==='O') return;
+  const rotated=piece.cells.map(([x,y])=>[y,-x]);
+  // normalize to min 0,0
+  const minX=Math.min(...rotated.map(c=>c[0])), minY=Math.min(...rotated.map(c=>c[1]));
+  const norm=rotated.map(([x,y])=>[x-minX,y-minY]);
+  const kicks=[[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1],[0,1]];
+  for(const [kx,ky] of kicks){
+    if(!collides(norm,piece.x+kx,piece.y+ky)){
+      piece.cells=norm; piece.x+=kx; piece.y+=ky; resetLockIfGrounded(); beep(440,.05); return;
+    }
+  }
+}
+function resetLockIfGrounded(){
+  if(collides(piece.cells,piece.x,piece.y+1) && lockResets<15){ lockTimer=0; lockResets++; }
+}
+function softStep(){
+  if(!piece) return false;
+  if(!collides(piece.cells,piece.x,piece.y+1)){ piece.y++; score++; updateHUD(); return true;}
+  return false;
+}
+function hardDrop(){
+  if(state!=='playing'||!piece) return;
+  let d=0; while(!collides(piece.cells,piece.x,piece.y+1)){piece.y++;d++;}
+  score+=d*2; beep(180,.12,'square',.08); lockPiece();
+}
+function ghostY(){
+  if(!piece) return 0;
+  let y=piece.y; while(!collides(piece.cells,piece.x,y+1)) y++; return y;
+}
+function lockPiece(){
+  piece.cells.forEach(([cx,cy])=>{
+    const gx=piece.x+cx, gy=piece.y+cy;
+    if(gy>=0&&gy<ROWS&&gx>=0&&gx<COLS) grid[gy][gx]=SHAPES[piece.type].color;
+  });
+  piece=null;
+  const full=[];
+  for(let y=0;y<ROWS;y++) if(grid[y].every(c=>c!==null)) full.push(y);
+  if(full.length){
+    state='clearing'; clearingRows=full; clearAnimStart=performance.now();
+    const pts=[0,100,300,500,800][full.length]*level;
+    score+=pts; linesCleared+=full.length;
+    level=Math.floor(linesCleared/10)+1; updateHUD(); beep(660+full.length*120,.15,'triangle',.08);
+  } else spawn();
+}
+function finishClear(){
+  clearingRows.forEach(y=>grid.splice(y,1));
+  while(grid.length<ROWS) grid.unshift(Array(COLS).fill(null));
+  clearingRows=[]; state='playing'; spawn();
+}
+function startGame(){
+  if(state==='playing'||state==='clearing'){
+    if(!confirm('Prekinuti trenutnu igru i početi novu?')) return;
+  }
+  grid=newGrid(); score=0; linesCleared=0; level=1; holdPiece=null; bag=[]; dropTimer=0;
+  nextPiece=drawType();
+  drawHold(); updateHUD(); state='playing'; show(null);
+  spawn(); beep(523,.08); setTimeout(()=>beep(784,.1),90);
+}
+function pauseGame(){
+  if(state!=='playing') return;
+  state='paused';
+  document.getElementById('pauseScore').textContent=score;
+  document.getElementById('pauseLevel').textContent=level;
+  show('pauseScreen');
+}
+function resumeCountdown(){
+  state='countdown'; show('countScreen');
+  const el=document.getElementById('countdown'); let n=3; el.textContent=n; beep(440,.1);
+  const iv=setInterval(()=>{
+    n--;
+    if(n<=0){ clearInterval(iv); state='playing'; show(null); lastTime=performance.now(); dropTimer=0; }
+    else { el.textContent=n; beep(440,.1); }
+  },700);
+}
+function resize(){
+  const wrap=document.getElementById('boardWrap');
+  const r=wrap.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  canvas.width=Math.max(200,Math.round(r.width*dpr));
+  canvas.height=Math.max(400,Math.round(r.height*dpr));
+}
+window.addEventListener('resize',()=>{resize();});
+window.addEventListener('orientationchange',()=>setTimeout(resize,200));
+
+function drawCell(c,x,y,size,color,alpha=1){
+  const pad=size*0.06;
+  c.save(); c.globalAlpha=alpha;
+  const grd=c.createLinearGradient(x,y,x,y+size);
+  grd.addColorStop(0,'rgba(255,255,255,.55)'); grd.addColorStop(.35,color); grd.addColorStop(1,color);
+  c.fillStyle=color; // fallback
+  roundRect(c,x+pad,y+pad,size-pad*2,size-pad*2,size*0.22); c.fillStyle=grd; c.fill();
+  c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=Math.max(1,size*0.05); c.stroke();
+  // highlight
+  c.fillStyle='rgba(255,255,255,.28)'; roundRect(c,x+pad*2,y+pad*2,(size-pad*2)*0.55,(size-pad*2)*0.35,size*0.12); c.fill();
+  c.restore();
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function drawMini(target,type){
+  target.clearRect(0,0,120,120);
+  if(!type) return;
+  const cells=SHAPES[type].cells;
+  const w=Math.max(...cells.map(c=>c[0]))+1, h=Math.max(...cells.map(c=>c[1]))+1;
+  const size=Math.min(72/w,72/h), ox=(120-size*w)/2, oy=(120-size*h)/2;
+  cells.forEach(([cx,cy])=>drawCell(target,ox+cx*size,oy+cy*size,size,SHAPES[type].color));
+}
+function drawNext(){drawMini(nextC,nextPiece);}
+function drawHold(){drawMini(holdC,holdPiece);}
+
+function render(now){
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  const w=canvas.width/dpr, h=canvas.height/dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cw=w/COLS, ch=h/ROWS, size=Math.min(cw,ch);
+  const ox=(w-size*COLS)/2, oy=(h-size*ROWS)/2;
+  // bg grid
+  ctx.fillStyle='rgba(255,255,255,.025)';
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){ if((x+y)%2===0) ctx.fillRect(ox+x*size,oy+y*size,size,size); }
+  // locked
+  grid.forEach((row,y)=>row.forEach((col,x)=>{ if(col) drawCell(ctx,ox+x*size,oy+y*size,size,col); }));
+  // clearing animation
+  if(state==='clearing'){
+    const t=Math.min(1,(now-clearAnimStart)/260);
+    ctx.save(); ctx.globalAlpha=1-t;
+    clearingRows.forEach(y=>ctx.fillStyle=`rgba(255,255,255,${0.75*(1-t)})`, ctx.fillRect(ox,oy+y*size,size*COLS,size));
+    ctx.restore();
+  }
+  if(piece && state!=='start' && state!=='over'){
+    // ghost
+    const gy=ghostY();
+    if(gy!==piece.y){
+      ctx.save(); ctx.globalAlpha=.22; ctx.strokeStyle=SHAPES[piece.type].color; ctx.lineWidth=2;
+      piece.cells.forEach(([cx,cy])=>{ roundRect(ctx,ox+(piece.x+cx)*size+1,oy+(gy+cy)*size+1,size-2,size-2,size*.2); ctx.stroke(); });
+      ctx.restore();
+    }
+    const blink = lockTimer>0 && Math.floor(now/80)%2===0;
+    piece.cells.forEach(([cx,cy])=>{
+      if(piece.y+cy>=0) drawCell(ctx,ox+(piece.x+cx)*size,oy+(piece.y+cy)*size,size,SHAPES[piece.type].color, blink?0.55:1);
+    });
+  }
+}
+
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(100,now-(lastTime||now)); lastTime=now;
+  if(state==='clearing'){
+    if(now-clearAnimStart>=260) finishClear();
+    render(now); return;
+  }
+  if(state!=='playing'){ render(now); return; }
+
+  // continuous horizontal
+  moveCooldown-=dt;
+  if((keysDown.left||keysDown.right) && moveCooldown<=0){
+    move(keysDown.left?-1:1); moveCooldown=65;
+  }
+  const interval=Math.max(70, 650-(level-1)*60);
+  if(keysDown.soft){
+    dropTimer+=dt*18; // soft fall accumulator
+    while(dropTimer>=interval){ if(!softStep()) break; dropTimer-=interval; }
+    if(collides(piece?.cells||[],piece?.x??0,(piece?.y??0)+1)) lockTimer+=dt;
+  } else {
+    dropTimer+=dt;
+    if(dropTimer>=interval){
+      dropTimer=0;
+      if(!collides(piece.cells,piece.x,piece.y+1)){ piece.y++; lockTimer=0; }
+      else { /* grounded handled below */ }
+    }
+    if(collides(piece.cells,piece.x,piece.y+1)){
+      lockTimer+=dt; if(lockTimer>=420) lockPiece();
+    } else lockTimer=0;
+  }
+  render(now);
+}
+
+// CONTROLS - pointer events (multitouch)
+document.querySelectorAll('.ctl').forEach(btn=>{
+  const k=btn.dataset.key;
+  const down=e=>{ e.preventDefault(); btn.classList.add('active'); audioCtx&&(audioCtx.resume&&audioCtx.resume());
+    if(k==='left'){keysDown.left=true; moveCooldown=0; move(-1);}
+    if(k==='right'){keysDown.right=true; moveCooldown=0; move(1);}
+    if(k==='soft') keysDown.soft=true;
+    if(k==='rotate') rotate();
+    if(k==='hard'||k==='drop2') hardDrop();
+    if(k==='hold') doHold();
+    if(k==='pause'){ state==='paused'?resumeCountdown():pauseGame(); }
+  };
+  const up=e=>{ e.preventDefault(); btn.classList.remove('active');
+    if(k==='left') keysDown.left=false; if(k==='right') keysDown.right=false; if(k==='soft') keysDown.soft=false;
+  };
+  btn.addEventListener('pointerdown',down);
+  btn.addEventListener('pointerup',up); btn.addEventListener('pointerleave',up); btn.addEventListener('pointercancel',up);
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+});
+document.getElementById('holdBtn').addEventListener('click',doHold);
+document.getElementById('pauseBtn').addEventListener('click',()=>{ state==='paused'?resumeCountdown():pauseGame(); });
+document.getElementById('resumeBtn').addEventListener('click',resumeCountdown);
+document.getElementById('quitPauseBtn').addEventListener('click',()=>{ state='start'; show('startScreen'); updateHUD(); });
+document.getElementById('startBtn').addEventListener('click',startGame);
+document.getElementById('againBtn').addEventListener('click',startGame);
+document.getElementById('newBtn').addEventListener('click',()=>{ if(state==='playing'||state==='clearing'){ startGame(); } else { state='start'; show('startScreen'); } });
+document.getElementById('howBtn').addEventListener('click',()=>show('howScreen'));
+document.getElementById('backBtn').addEventListener('click',()=>show(state==='paused'?'pauseScreen':'startScreen'));
+document.getElementById('soundBtn').addEventListener('click',function(){ soundOn=!soundOn; this.textContent=soundOn?'🔊':'🔇'; if(soundOn) beep(600,.07); });
+
+window.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  if(state==='start' && (e.key==='Enter'||e.key===' ')) { startGame(); return; }
+  if(state==='over' && e.key==='Enter'){ startGame(); return; }
+  if(state==='paused' && (e.key==='p'||e.key==='P'||e.key==='Enter')){ resumeCountdown(); return; }
+  if(e.key==='p'||e.key==='P'){ pauseGame(); return; }
+  if(e.key==='c'||e.key==='C'){ doHold(); return; }
+  if(state!=='playing') return;
+  if(e.repeat && e.key!=='ArrowLeft' && e.key!=='ArrowRight' && e.key!=='ArrowDown') return;
+  if(e.key==='ArrowLeft') move(-1);
+  else if(e.key==='ArrowRight') move(1);
+  else if(e.key==='ArrowUp'||e.key==='x'||e.key==='X') rotate();
+  else if(e.key===' ') hardDrop();
+});
+window.addEventListener('keyup',()=>{});
+
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && state==='playing') pauseGame(); });
+window.addEventListener('blur',()=>{ if(state==='playing') pauseGame(); });
+
+resize(); grid=newGrid(); updateHUD(); drawNext(); drawHold();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
