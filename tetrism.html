@@ -58,7 +58,6 @@ header{display:flex;justify-content:space-between;align-items:center}
   <div id="boardWrap">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- POČETNI EKRAN — vidljiv odmah iz HTML-a -->
     <div class="overlay" id="startScreen">
       <h1>TETRIS<br><span>BLOKOVI</span></h1>
       <p style="color:#9aa6d6">Popuni ceo red od 10 kvadrata i red nestaje.</p>
@@ -102,6 +101,62 @@ document.addEventListener('DOMContentLoaded', function () {
   var holdCtx = document.getElementById('holdCanvas').getContext('2d');
   function $(id){ return document.getElementById(id); }
 
+  /* ================= ZVUK (Web Audio, bez fajlova) ================= */
+  var audioCtx = null;
+  var soundOn = true;
+  try { soundOn = localStorage.getItem('tetris_sound') !== '0'; } catch(e){}
+  $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+
+  function ensureAudio(){
+    try{
+      if(!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return;
+        audioCtx = new AC();
+      }
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+    }catch(e){}
+  }
+  // Prvi dodir bilo gde — browser tek tada dozvoljava zvuk
+  document.addEventListener('pointerdown', ensureAudio, {passive:true});
+  document.addEventListener('touchstart', ensureAudio, {passive:true});
+  document.addEventListener('click', ensureAudio);
+
+  function beep(freq, dur, type, vol, delay){
+    if(!soundOn) return;
+    ensureAudio();
+    if(!audioCtx) return;
+    try{
+      var t = audioCtx.currentTime + (delay || 0);
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur);
+    }catch(e){}
+  }
+  function sndMove(){ beep(220, 0.04, 'square', 0.03); }
+  function sndRotate(){ beep(440, 0.06, 'square', 0.045); }
+  function sndLock(){ beep(160, 0.09, 'triangle', 0.07); }
+  function sndHardDrop(){ beep(90, 0.15, 'sawtooth', 0.09); beep(60, 0.18, 'triangle', 0.08, 0.02); }
+  function sndHold(){ beep(520, 0.06, 'square', 0.05); beep(780, 0.07, 'square', 0.04, 0.06); }
+  function sndPause(){ beep(330, 0.08, 'sine', 0.06); beep(220, 0.1, 'sine', 0.06, 0.09); }
+  function sndResume(){ beep(440, 0.08, 'sine', 0.06); beep(660, 0.12, 'sine', 0.06, 0.09); }
+  function sndStart(){ beep(523, 0.09, 'square', 0.05); beep(659, 0.09, 'square', 0.05, 0.1); beep(784, 0.14, 'square', 0.055, 0.2); }
+  function sndClear(n){
+    var notes = [523, 659, 784, 1047];
+    for(var i=0;i<Math.min(n+1,4);i++) beep(notes[i], 0.1, 'triangle', 0.07, i*0.08);
+  }
+  function sndLevelUp(){ beep(660, 0.09, 'square', 0.05); beep(880, 0.09, 'square', 0.05, 0.09); beep(1320, 0.16, 'square', 0.055, 0.18); }
+  function sndGameOver(){
+    var notes = [392, 330, 262, 196];
+    for(var i=0;i<notes.length;i++) beep(notes[i], 0.18, 'sawtooth', 0.06, i*0.16);
+  }
+
+  /* ================= IGRA ================= */
   var SHAPES = {
     I:{color:'#00e5ff', cells:[[0,1],[1,1],[2,1],[3,1]]},
     J:{color:'#4f6bff', cells:[[0,1],[1,1],[2,1],[2,0]]},
@@ -112,13 +167,12 @@ document.addEventListener('DOMContentLoaded', function () {
     Z:{color:'#ff2d78', cells:[[0,0],[1,0],[1,1],[2,1]]}
   };
   var TYPES = Object.keys(SHAPES);
-
   var best = 0;
   try { best = parseInt(localStorage.getItem('tetris_best') || '0', 10) || 0; } catch(e){}
 
   var grid, piece, nextType, holdType, canHold;
   var score=0, linesCleared=0, level=1, state='start';
-  var timer=null, soundOn=true, softHeld=false;
+  var timer=null, softHeld=false;
 
   function newGrid(){ var g=[]; for(var y=0;y<ROWS;y++){ var r=[]; for(var x=0;x<COLS;x++) r.push(null); g.push(r);} return g; }
   function hideAll(){ var els=document.querySelectorAll('.overlay'); for(var i=0;i<els.length;i++) els[i].classList.add('hidden'); }
@@ -136,7 +190,6 @@ document.addEventListener('DOMContentLoaded', function () {
   function makePiece(type){
     var cells = SHAPES[type].cells.map(function(c){ return [c[0], c[1]]; });
     var w = Math.max.apply(null, cells.map(function(c){ return c[0]; })) + 1;
-    // y:0 — odmah vidljiv
     return { type:type, cells:cells, x:Math.round((COLS - w)/2), y:0 };
   }
   function randomType(){ return TYPES[Math.floor(Math.random()*TYPES.length)]; }
@@ -156,10 +209,8 @@ document.addEventListener('DOMContentLoaded', function () {
     canHold = true;
     $('holdBtn').disabled = false;
     drawNext();
-    render(); // ODMAH nacrtaj, ne čekaj loop
-    if(collides(piece.cells, piece.x, piece.y)){
-      gameOver();
-    }
+    render();
+    if(collides(piece.cells, piece.x, piece.y)) gameOver();
   }
 
   function startGame(){
@@ -171,12 +222,12 @@ document.addEventListener('DOMContentLoaded', function () {
     drawHold(); updateHUD();
     state='playing'; show(null);
     spawn();
+    sndStart();
     timer = setInterval(tick, 500);
   }
 
   function tick(){
     if(state!=='playing' || !piece) return;
-    // držanje ↓ = brže spuštanje (4 koraka po ticku)
     var steps = softHeld ? 4 : 1;
     for(var s=0;s<steps;s++){
       if(!collides(piece.cells, piece.x, piece.y+1)) piece.y++;
@@ -187,6 +238,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function lockPiece(){
+    sndLock();
     for(var i=0;i<piece.cells.length;i++){
       var gx=piece.x+piece.cells[i][0], gy=piece.y+piece.cells[i][1];
       if(gy>=0 && gy<ROWS && gx>=0 && gx<COLS) grid[gy][gx]=SHAPES[piece.type].color;
@@ -195,13 +247,15 @@ document.addEventListener('DOMContentLoaded', function () {
     var full=[];
     for(var y=0;y<ROWS;y++){ var ok=true; for(var x=0;x<COLS;x++) if(!grid[y][x]){ok=false;break;} if(ok) full.push(y); }
     if(full.length){
+      var oldLevel = level;
       score += [0,100,300,500,800][full.length] * level;
       linesCleared += full.length;
       level = Math.floor(linesCleared/10)+1;
-      // ukloni redove
       for(var k=full.length-1;k>=0;k--) grid.splice(full[k],1);
       while(grid.length<ROWS){ var r=[]; for(var x2=0;x2<COLS;x2++) r.push(null); grid.unshift(r); }
       updateHUD();
+      sndClear(full.length);
+      if(level > oldLevel) setTimeout(sndLevelUp, 250);
     }
     spawn();
   }
@@ -212,11 +266,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if(score>best){ best=score; try{ localStorage.setItem('tetris_best', String(best)); }catch(e){} }
     $('finalScore').textContent = score;
     show('overScreen'); updateHUD();
+    sndGameOver();
   }
 
   function move(dx){
     if(state!=='playing' || !piece) return;
-    if(!collides(piece.cells, piece.x+dx, piece.y)){ piece.x+=dx; render(); }
+    if(!collides(piece.cells, piece.x+dx, piece.y)){ piece.x+=dx; sndMove(); render(); }
   }
   function rotate(){
     if(state!=='playing' || !piece || piece.type==='O') return;
@@ -227,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var kicks=[[0,0],[-1,0],[1,0],[-2,0],[2,0]];
     for(var i=0;i<kicks.length;i++){
       if(!collides(norm, piece.x+kicks[i][0], piece.y+kicks[i][1])){
-        piece.cells=norm; piece.x+=kicks[i][0]; render(); return;
+        piece.cells=norm; piece.x+=kicks[i][0]; sndRotate(); render(); return;
       }
     }
   }
@@ -236,7 +291,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var d=0;
     while(!collides(piece.cells, piece.x, piece.y+1)){ piece.y++; d++; }
     score += d*2; updateHUD();
-    lockPiece();
+    sndHardDrop();
+    lockPiece(); // lockPiece će opet puštati sndLock — namerno blago
   }
   function doHold(){
     if(state!=='playing' || !piece || !canHold) return;
@@ -244,18 +300,20 @@ document.addEventListener('DOMContentLoaded', function () {
     if(!holdType){ holdType=cur; spawn(); }
     else { var tmp=holdType; holdType=cur; piece=makePiece(tmp); render(); }
     canHold=false; $('holdBtn').disabled=true; drawHold();
+    sndHold();
   }
   function pauseGame(){
     if(state!=='playing') return;
-    state='paused'; clearInterval(timer); show('pauseScreen');
+    state='paused'; clearInterval(timer); show('pauseScreen'); sndPause();
   }
   function resumeGame(){
     if(state!=='paused') return;
     state='playing'; show(null);
     timer=setInterval(tick, Math.max(90, 500-(level-1)*45));
+    sndResume();
   }
 
-  // ===== CRTAČ =====
+  /* ===== CRTAČ ===== */
   function resize(){
     var wrap=$('boardWrap');
     var r=wrap.getBoundingClientRect();
@@ -264,7 +322,6 @@ document.addEventListener('DOMContentLoaded', function () {
     canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
     render();
   }
-
   function drawBlock(c, x, y, s, color){
     c.fillStyle=color; c.fillRect(x+1,y+1,s-2,s-2);
     c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(x+3,y+3,s*0.5,s*0.28);
@@ -291,29 +348,24 @@ document.addEventListener('DOMContentLoaded', function () {
     ctx.fillStyle='#0a1030'; ctx.fillRect(0,0,W,H);
     var s=Math.min(W/COLS, H/ROWS);
     var ox=(W-s*COLS)/2, oy=(H-s*ROWS)/2;
-    // VIDLJIVA mreža
     ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=1;
     for(var x=0;x<=COLS;x++){ ctx.beginPath(); ctx.moveTo(ox+x*s+.5,oy); ctx.lineTo(ox+x*s+.5,oy+s*ROWS); ctx.stroke(); }
     for(var y=0;y<=ROWS;y++){ ctx.beginPath(); ctx.moveTo(ox,oy+y*s+.5); ctx.lineTo(ox+s*COLS,oy+y*s+.5); ctx.stroke(); }
-    // zaključani blokovi
-    for(var gy=0;gy<ROWS;gy++) for(var gx=0;gx<COLS;gx++)
-      if(grid && grid[gy][gx]) drawBlock(ctx, ox+gx*s, oy+gy*s, s, grid[gy][gx]);
-    // padajući blok + senka
+    if(grid) for(var gy=0;gy<ROWS;gy++) for(var gx=0;gx<COLS;gx++)
+      if(grid[gy][gx]) drawBlock(ctx, ox+gx*s, oy+gy*s, s, grid[gy][gx]);
     if(piece){
       var gy2=piece.y;
       while(!collides(piece.cells, piece.x, gy2+1)) gy2++;
       ctx.globalAlpha=0.3; ctx.strokeStyle=SHAPES[piece.type].color; ctx.lineWidth=2;
-      for(var i=0;i<piece.cells.length;i++){
+      for(var i=0;i<piece.cells.length;i++)
         if(gy2+piece.cells[i][1]>=0) ctx.strokeRect(ox+(piece.x+piece.cells[i][0])*s+1, oy+(gy2+piece.cells[i][1])*s+1, s-2, s-2);
-      }
       ctx.globalAlpha=1;
-      for(var j=0;j<piece.cells.length;j++){
+      for(var j=0;j<piece.cells.length;j++)
         if(piece.y+piece.cells[j][1]>=0) drawBlock(ctx, ox+(piece.x+piece.cells[j][0])*s, oy+(piece.y+piece.cells[j][1])*s, s, SHAPES[piece.type].color);
-      }
     }
   }
 
-  // ===== DOGAĐAJI =====
+  /* ===== DOGAĐAJI ===== */
   $('startBtn').addEventListener('click', startGame);
   $('againBtn').addEventListener('click', startGame);
   $('newBtn').addEventListener('click', function(){ if(state==='playing') startGame(); else show('startScreen'); });
@@ -321,7 +373,12 @@ document.addEventListener('DOMContentLoaded', function () {
   $('resumeBtn').addEventListener('click', resumeGame);
   $('quitPauseBtn').addEventListener('click', function(){ clearInterval(timer); state='start'; piece=null; grid=newGrid(); updateHUD(); show('startScreen'); resize(); });
   $('holdBtn').addEventListener('click', doHold);
-  $('soundBtn').addEventListener('click', function(){ soundOn=!soundOn; this.textContent=soundOn?'🔊':'🔇'; });
+  $('soundBtn').addEventListener('click', function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? '🔊' : '🔇';
+    try{ localStorage.setItem('tetris_sound', soundOn ? '1' : '0'); }catch(e){}
+    if(soundOn){ ensureAudio(); sndResume(); } // test-zvuk
+  });
 
   document.querySelectorAll('.ctl').forEach(function(btn){
     var k=btn.getAttribute('data-k');
@@ -356,13 +413,13 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', function(){ if(document.hidden) pauseGame(); });
 
-  // ===== INIT =====
+  /* ===== INIT ===== */
   grid = newGrid();
   nextType = randomType();
   updateHUD();
   drawNext();
   drawHold();
-  show('startScreen');   // forsiraj početni ekran
+  show('startScreen');
   resize();
   setTimeout(resize, 100);
   window.addEventListener('load', function(){ resize(); });
