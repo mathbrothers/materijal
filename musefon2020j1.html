@@ -150,7 +150,10 @@
   <div class="card ideja">
     <h2>Ideja</h2>
     <p>Koren je suprotna operacija stepenu. Ako se ispod korena nalazi stepen čiji je eksponent višekratnik indeksa korena, možemo da svedemo izraz na oblik \(\sqrt[n]{b^{n}}\) i odmah odredimo rezultat.</p>
-    <p>Važno je razlikovati parni i neparni indeks korena kada je baza negativna: neparni koren čuva znak, dok parni koren uvek daje ne-negativan rezultat.</p>
+    <p>Za oblik \(\sqrt[n]{a^{n}}\) važi opšte pravilo:</p>
+    \[ \sqrt[n]{a^{n}} = a \quad\text{ako je } n \text{ neparan}, \]
+    \[ \sqrt[n]{a^{n}} = |a| \quad\text{ako je } n \text{ paran}. \]
+    <p>Neparni koren čuva znak, dok parni koren uvek daje ne-negativan rezultat, pa se umesto baze \(a\) uzima njegova apsolutna vrednost.</p>
   </div>
 
   <div class="card resenje">
@@ -172,17 +175,14 @@
 
     <p><strong>3. Imenilac: \(\sqrt[5]{(-3)^{5}}\)</strong></p>
     <p>Indeks korena je \(5\), a eksponent je takođe \(5\), pa imamo oblik \(\sqrt[5]{b^{5}}\).</p>
-    <p>Za <strong>neparni</strong> indeks korena znak se čuva:</p>
-    \[ \sqrt[5]{(-3)^{5}}=-3 \]
-    <p>Razlog je taj što \(-3\) pomnoženo samo po sebi pet puta, odnosno neparan broj puta, daje negativan broj \((-3)^{5}\), a peti koren od tog broja mora da vrati upravo taj isti negativni broj.</p>
+    <p>Pošto je \(5\) neparan, primenjujemo pravilo za neparni koren i odmah dobijamo:</p>
+    \[ \sqrt[5]{(-3)^{5}}=-3. \]
+    <p>Znak se čuva jer \(-3\) pomnoženo samo po sebi pet puta daje negativan broj, a peti koren od tog broja mora da vrati upravo taj isti negativni broj.</p>
 
     <p><strong>4. Imenilac: \(\sqrt[4]{(-3)^{4}}\)</strong></p>
-    <p>Ovde je indeks <strong>paran</strong> (\(4\)), pa se znak ne čuva.</p>
-    <p>Prvo, parni stepen uklanja minus:</p>
-    \[ (-3)^{4}=(-1)^{4}\cdot 3^{4}=1\cdot 3^{4}=3^{4} \]
-    <p>Zatim primenjujemo pravilo za parni koren: \(\sqrt[4]{b^{4}}=|b|\):</p>
-    \[ \sqrt[4]{(-3)^{4}}=\sqrt[4]{3^{4}}=3. \]
-    <p>Nije \(-3\), jer četvrti koren po definiciji uvek daje ne-negativan rezultat, a \((-3)^{4}=3^{4}\), pa oba broja \(3\) i \(-3\) daju isti stepen.</p>
+    <p>Odmah primenjujemo pravilo za parni koren, bez razlaganja stepena:</p>
+    \[ \sqrt[4]{(-3)^{4}}=|-3|=3. \]
+    <p>Dakle, nije potrebno prvo pisati \((-3)^{4}=3^{4}\) pa tek onda uzimati koren: apsolutna vrednost baze \(-3\) već sadrži to pravilo, jer parni stepen uklanja znak, a četvrti koren uvek vraća ne-negativan rezultat.</p>
 
     <p>Na kraju, brojilac postaje \((9+9)\cdot 3^{-2}+3^{0}=18\cdot \frac19+1=2+1=3\), a imenilac postaje \(-3-3=-6\).</p>
   </div>
