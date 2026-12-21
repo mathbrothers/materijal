@@ -1,0 +1,458 @@
+```html
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teorija verovatnoće – II kolokvijum 2025 | Mathbrotherhood</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: [
+          'script', 'noscript', 'style',
+          'textarea', 'pre', 'code'
+        ]
+      }
+    };
+  </script>
+
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 19px;
+    }
+
+    h1 {
+      color: #283e68;
+      font-size: 36px;
+    }
+
+    h2 {
+      color: #283e68;
+      margin-top: 0;
+      font-size: 25px;
+    }
+
+    h3 {
+      color: #283e68;
+      font-size: 21px;
+    }
+
+    .card {
+      padding: 22px 28px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border-left: 6px solid;
+      overflow-x: auto;
+    }
+
+    .zadatak {
+      background: #eef5ff;
+      border-color: #5278bc;
+    }
+
+    .ideja {
+      background: #f0edff;
+      border-color: #7161b5;
+    }
+
+    .resenje {
+      background: #edf9ee;
+      border-color: #398a50;
+    }
+
+    .napomena {
+      background: #fff0f0;
+      border-color: #c34b4b;
+    }
+
+    .odgovor {
+      background: #e1f4e5;
+      border-color: #207543;
+      color: #124c2a;
+    }
+
+    .odgovor h2 {
+      color: #14532d;
+    }
+
+    ul, ol {
+      padding-left: 26px;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 16px auto;
+      overflow-x: auto;
+    }
+
+    th, td {
+      border: 1px solid #8a94a6;
+      padding: 7px 12px;
+      text-align: center;
+    }
+
+    th {
+      background: #dbe7fb;
+    }
+
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 20px auto;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 45px;
+      color: #7a8190;
+      font-size: 15px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 10px auto;
+        padding: 10px;
+        font-size: 17px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .card {
+        padding: 15px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Teorija verovatnoće – II kolokvijum, Grupa A</h1>
+
+  <!-- ============ 1. ZADATAK ============ -->
+  <div class="card zadatak">
+    <h2>1. Zadatak</h2>
+    <p>Slučajna promenljiva \(X\) data je funkcijom raspodele:</p>
+    \[
+    F_X(x)=
+    \begin{cases}
+    0, &amp; x \lt -1,\\[4pt]
+    \dfrac{b}{4}x^2+\dfrac{1}{2}x+\dfrac{1}{4}, &amp; -1 \le x \lt 0,\\[8pt]
+    -\dfrac{1}{4}x^2+x+\dfrac{1}{4}, &amp; 0 \le x \le 1,\\[8pt]
+    1, &amp; x \gt 1.
+    \end{cases}
+    \]
+    <p>Odrediti:</p>
+    <ol>
+      <li>Konstantu \(b\) i skicirati grafik funkcije \(F_X(x)\).</li>
+      <li>Funkciju gustine \(f_X(x)\) i skicirati njen grafik.</li>
+      <li>\(E X\) i \(\sigma^2(X)\).</li>
+    </ol>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Funkcija raspodele mora biti neopadajuća, \(F_X(-1)=0\), \(F_X(1)=1\) i neprekidna. Konstantu \(b\) dobijamo iz uslova \(F_X(-1)=0\). Funkcija gustine je derivacija funkcije raspodele na intervalima gde je ona diferencijabilna, a momenati se računaju integralima.</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <h3>a) Konstanta \(b\)</h3>
+    <p>Neposredno levo od \(-1\) funkcija raspodele je \(0\), pa neprekidnost u tački \(-1\) daje</p>
+    \[
+    \frac{b}{4}(-1)^2+\frac{1}{2}(-1)+\frac{1}{4}=0
+    \quad\Longrightarrow\quad
+    \frac{b}{4}-\frac{1}{4}=0
+    \quad\Longrightarrow\quad
+    b=1.
+    \]
+    <p>Proveravamo i ostale tačke:</p>
+    \[
+    F_X(0)=\frac14,\qquad
+    -\frac14\cdot 0+0+\frac14=\frac14,
+    \]
+    \[
+    F_X(1)=-\frac14+1+\frac14=1.
+    \]
+    <p>Dakle, funkcija raspodele je neprekidna, neopadajuća i \(F_X(x)\to 0\) za \(x\to -\infty\), \(F_X(x)\to 1\) za \(x\to \infty\).</p>
+
+    <svg viewBox="0 0 520 380" role="img" aria-label="Grafik funkcije raspodele">
+      <line x1="65" y1="320" x2="455" y2="320" stroke="#202838" stroke-width="2"/>
+      <line x1="260" y1="30" x2="260" y2="345" stroke="#202838" stroke-width="2"/>
+      <path d="M 65 320 L 130 320 L 162.5 316 L 195 303.1 L 227.5 282 L 260 252.5 L 292.5 189.2 L 325 134.4 L 357.5 88 L 390 50 L 455 50" fill="none" stroke="#283e68" stroke-width="3"/>
+      <circle cx="130" cy="320" r="5" fill="#283e68"/>
+      <circle cx="260" cy="252.5" r="5" fill="#283e68"/>
+      <circle cx="390" cy="50" r="5" fill="#283e68"/>
+      <text x="130" y="340">-1</text>
+      <text x="255" y="340">0</text>
+      <text x="385" y="340">1</text>
+      <text x="475" y="325">x</text>
+      <text x="30" y="55">1</text>
+      <text x="15" y="258">1/4</text>
+      <text x="40" y="35">F_X(x)</text>
+    </svg>
+
+    <h3>b) Funkcija gustine</h3>
+    <p>Na intervalima \((-1,0)\) i \((0,1)\) važi \(f_X(x)=F_X'(x)\):</p>
+    \[
+    f_X(x)=
+    \begin{cases}
+    0, &amp; x \lt -1,\\[4pt]
+    \dfrac{1}{2}x+\dfrac{1}{2}, &amp; -1 \le x \lt 0,\\[8pt]
+    -\dfrac{1}{2}x+1, &amp; 0 \le x \le 1,\\[8pt]
+    0, &amp; x \gt 1.
+    \end{cases}
+    \]
+    <p>Funkcija gustine je nenegativna na \([-1,1]\). Na grafiku se vide dve prave: prva raste od \(0\) do \(\frac12\), druga pada od \(1\) do \(\frac12\).</p>
+
+    <svg viewBox="0 0 520 380" role="img" aria-label="Grafik funkcije gustine">
+      <line x1="65" y1="320" x2="455" y2="320" stroke="#202838" stroke-width="2"/>
+      <line x1="260" y1="30" x2="260" y2="345" stroke="#202838" stroke-width="2"/>
+      <polyline points="130,320 260,205" fill="none" stroke="#398a50" stroke-width="3"/>
+      <polyline points="260,90 390,205" fill="none" stroke="#398a50" stroke-width="3"/>
+      <circle cx="130" cy="320" r="5" fill="#398a50"/>
+      <circle cx="260" cy="205" r="5" fill="#398a50"/>
+      <circle cx="260" cy="90" r="5" fill="#398a50"/>
+      <circle cx="390" cy="205" r="5" fill="#398a50"/>
+      <text x="130" y="340">-1</text>
+      <text x="255" y="340">0</text>
+      <text x="385" y="340">1</text>
+      <text x="475" y="325">x</text>
+      <text x="35" y="95">1</text>
+      <text x="30" y="210">1/2</text>
+      <text x="40" y="35">f_X(x)</text>
+    </svg>
+
+    <h3>c) Momenati</h3>
+    \[
+    E X=\int_{-1}^{0} x\left(\frac{x}{2}+\frac12\right)\,dx+\int_{0}^{1} x\left(1-\frac{x}{2}\right)\,dx.
+    \]
+    <p>Prvi integral je \(-\dfrac{1}{12}\), drugi je \(\dfrac13\), pa je</p>
+    \[
+    E X=-\frac{1}{12}+\frac13=\frac14=0.25.
+    \]
+    <p>Dalje,</p>
+    \[
+    E X^2=\int_{-1}^{0} x^2\left(\frac{x}{2}+\frac12\right)\,dx+\int_{0}^{1} x^2\left(1-\frac{x}{2}\right)\,dx
+    =\frac{1}{24}+\frac{5}{24}=\frac14.
+    \]
+    \[
+    \sigma^2(X)=E X^2-(E X)^2=\frac14-\frac{1}{16}=\frac{3}{16}=0.188.
+    \]
+
+    <div class="card odgovor">
+      <h2>Odgovor – 1. zadatak</h2>
+      <p>\(\boxed{b=1}\)</p>
+      <p>\(\boxed{f_X(x)=\frac{x+1}{2}\ \text{za}\ -1\le x\lt 0,\qquad f_X(x)=1-\frac{x}{2}\ \text{za}\ 0\le x\le 1,\qquad f_X(x)=0\ \text{inače}}\)</p>
+      <p>\(\boxed{E X=\frac14=0.250,\qquad \sigma^2(X)=\frac{3}{16}=0.188}\)</p>
+    </div>
+  </div>
+
+  <!-- ============ 2. ZADATAK ============ -->
+  <div class="card zadatak">
+    <h2>2. Zadatak</h2>
+    <p>Pravilna homogena kocka numerisana brojevima od \(1\) do \(6\) baca se tri puta. Neka je \(X\) broj dobijenih jedinica, a \(Y\) najveći dobijeni broj.</p>
+    <ol>
+      <li>Odrediti zakon raspodele verovatnoća dvodimenzionalne slučajne promenljive \((X,Y)\).</li>
+      <li>Odrediti marginalne raspodele.</li>
+      <li>Da li su \(X\) i \(Y\) međusobno nezavisne? Objasniti odgovor!</li>
+    </ol>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Ukupno ima \(6^3=216\) jednako verovatnih ishoda. Za fiksne \(x\) i \(y\) biramo položaje jedinica, a preostale bacanja moraju biti iz skupa \(\{2,\dots,y\}\) uz barem jedno pojavljivanje broja \(y\).</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+    <p>Za \(x=0,1,2\) i \(m=3-x\ge 1\), broj ishoda je</p>
+    \[
+    \binom{3}{x}\left((y-1)^m-(y-2)^m\right),
+    \]
+    <p>a za \((x,y)=(3,1)\) ima jedan ishod. Deljenjem sa \(216\) dobijamo zakon raspodele:</p>
+
+    <table>
+      <tr><th>\(x\backslash y\)</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+      <tr><td>0</td><td>0</td><td>\(\dfrac{1}{216}\)</td><td>\(\dfrac{7}{216}\)</td><td>\(\dfrac{19}{216}\)</td><td>\(\dfrac{37}{216}\)</td><td>\(\dfrac{61}{216}\)</td></tr>
+      <tr><td>1</td><td>0</td><td>\(\dfrac{3}{216}\)</td><td>\(\dfrac{9}{216}\)</td><td>\(\dfrac{15}{216}\)</td><td>\(\dfrac{21}{216}\)</td><td>\(\dfrac{27}{216}\)</td></tr>
+      <tr><td>2</td><td>0</td><td>\(\dfrac{3}{216}\)</td><td>\(\dfrac{3}{216}\)</td><td>\(\dfrac{3}{216}\)</td><td>\(\dfrac{3}{216}\)</td><td>\(\dfrac{3}{216}\)</td></tr>
+      <tr><td>3</td><td>\(\dfrac{1}{216}\)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    </table>
+
+    <h3>Marginalne raspodele</h3>
+    <p>Sabiranjem po kolonama i po redovima:</p>
+    \[
+    P(X=0)=\frac{125}{216},\quad
+    P(X=1)=\frac{75}{216},\quad
+    P(X=2)=\frac{15}{216},\quad
+    P(X=3)=\frac{1}{216}.
+    \]
+    \[
+    P(Y=1)=\frac{1}{216},\quad
+    P(Y=2)=\frac{7}{216},\quad
+    P(Y=3)=\frac{19}{216},\quad
+    P(Y=4)=\frac{37}{216},\quad
+    P(Y=5)=\frac{61}{216},\quad
+    P(Y=6)=\frac{91}{216}.
+    \]
+
+    <h3>Nezavisnost</h3>
+    <p>Na primer,</p>
+    \[
+    P(X=3,Y=1)=\frac{1}{216},
+    \qquad
+    P(X=3)P(Y=1)=\frac{1}{216}\cdot\frac{1}{216}=\frac{1}{46656}.
+    \]
+    <p>Pošto ove verovatnoće nisu jednake, promenljive nisu nezavisne. To je očigledno i iz toga što \(Y=1\) implicira \(X=3\).</p>
+
+    <div class="card odgovor">
+      <h2>Odgovor – 2. zadatak</h2>
+      <p>Zakon raspodele dat je u tabeli u rešenju; marginalne raspodele su date gore.</p>
+      <p>\(\boxed{X\ \text{i}\ Y\ \text{nisu nezavisne}}\)</p>
+    </div>
+  </div>
+
+  <!-- ============ 3. ZADATAK ============ -->
+  <div class="card zadatak">
+    <h2>3. Zadatak</h2>
+    <ol>
+      <li>Izračunati verovatnoću \(P(|X-0.6|\gt 3.35)\) ako je \(X\sim N(0,1)\).</li>
+      <li>Izračunati verovatnoću \(P(8\le X\le 12)\) ako je \(X\sim P(6)\).</li>
+      <li>Odrediti konstantu \(a\) ako je \(P(a\lt X\lt 0)=0.436\) i ako je \(X\sim t_8\).</li>
+      <li>Odrediti konstante \(a\) i \(b\) ako je \(P(a\lt X\lt b)=0.48\), \(P(X\gt a)=0.5\) i ako je \(X\sim \chi^2_{28}\).</li>
+      <li>Odrediti konstantu \(b\) ako je \(X\sim U(4,b)\) i ako je \(P(X\lt 7.6)=0.6\).</li>
+    </ol>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Korišćavaju se tabele standardne normalne, Poasonove, \(t\) i \(\chi^2\) raspodele. Kod \(t\) raspodele koristi se simetričnost, a kod \(\chi^2\) raspodele uslov \(P(X\gt a)=0.5\) znači da je \(a\) medijana.</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <h3>a) Normalna raspodela</h3>
+    \[
+    |X-0.6|\gt 3.35 \iff X\lt -2.75 \ \text{ili}\ X\gt 3.95.
+    \]
+    \[
+    P(|X-0.6|\gt 3.35)=P(X\lt -2.75)+P(X\gt 3.95)
+    =1-\left(\Phi(3.95)-\Phi(-2.75)\right)\approx 0.003.
+    \]
+
+    <h3>b) Poasonova raspodela</h3>
+    \[
+    P(8\le X\le 12)=\sum_{k=8}^{12} e^{-6}\frac{6^k}{k!}
+    \approx 0.103+0.069+0.041+0.023+0.011\approx 0.247.
+    \]
+
+    <h3>c) \(t\) raspodela</h3>
+    <p>Pošto je \(t_8\) raspodela simetrična, iz \(P(a\lt X\lt 0)=0.436\) sledi da je rep iznad \(-a\) jednak \(0.5-0.436=0.064\). Iz tabele za \(8\) stepeni slobode dobija se \(-a\approx 1.70\), tj.</p>
+    \[
+    a\approx -1.70.
+    \]
+
+    <h3>d) \(\chi^2\) raspodela</h3>
+    <p>Iz \(P(X\gt a)=0.5\) sledi \(F(a)=0.5\), pa je \(a\approx 27.34\). Dalje, \(P(a\lt X\lt b)=0.48\) daje \(F(b)=0.98\), pa je \(b\approx 45.47\).</p>
+
+    <h3>e) Uniformna raspodela</h3>
+    \[
+    P(X\lt 7.6)=\frac{7.6-4}{b-4}=0.6
+    \quad\Longrightarrow\quad
+    \frac{3.6}{b-4}=0.6
+    \quad\Longrightarrow\quad
+    b=10.
+    \]
+
+    <div class="card odgovor">
+      <h2>Odgovor – 3. zadatak</h2>
+      <p>a) \(\boxed{0.003}\)</p>
+      <p>b) \(\boxed{0.247}\)</p>
+      <p>c) \(\boxed{a\approx -1.70}\)</p>
+      <p>d) \(\boxed{a\approx 27.34,\qquad b\approx 45.47}\)</p>
+      <p>e) \(\boxed{b=10}\)</p>
+    </div>
+  </div>
+
+  <!-- ============ 4. ZADATAK ============ -->
+  <div class="card zadatak">
+    <h2>4. Zadatak</h2>
+    <p>Biohemičar ispituje vreme rastvaranja šumeće tablete koje podleže \(\chi^2_{98}\) raspodeli. Ako je vreme rastvaranja veće od \(104.16\) sekundi, tableta se smatra neispravnog kvaliteta. Biohemičar izvlači tablete dok ne izvuče jednu neispravnog kvaliteta. Kolika je verovatnoća da završi eksperiment za najviše tri izvlačenja?</p>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Neka je \(p=P(X\gt 104.16)\) verovatnoća da je jedna izvučena tableta neispravna. Broj izvlačenja do prvog „uspeha" ima geometrijsku raspodelu, pa je tražena verovatnoća \(1-(1-p)^3\).</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+    <p>Iz tabele \(\chi^2\) raspodele sa \(98\) stepeni slobode za prag \(104.16\) dobija se</p>
+    \[
+    p=P(X\gt 104.16)\approx 0.316.
+    \]
+    <p>Verovatnoća da nijedna od prve tri tablete nije neispravna je \((1-p)^3\). Dakle,</p>
+    \[
+    P(\text{eksperiment završen za najviše }3)
+    =1-(1-p)^3
+    \approx 1-(0.684)^3
+    \approx 0.680.
+    \]
+
+  <div class="card napomena">
+    <h3>Napomena</h3>
+    <ul>
+      <li>Vrednost \(p=0.316\) se dobija tačno (npr. <em>R:</em> <code>pchisq(104.16, 98, lower.tail=FALSE)</code>). Ako se koristi gruba normalna aproksimacija \(\chi^{2}_{98}\approx N(98,196)\), tada je \(z=\dfrac{104.16-98}{\sqrt{196}}=0.44\) i \(p\approx 1-\Phi(0.44)=0.330\), pa bi rezultat bio \(1-0.670^{3}\approx 0.699\).</li>
+      <li>Biilo koji rezultat oblika \(1-(1-p)^{3}\) je tačan zaključak; razlika u tredecimalama dolazi isključivo iz načina dobijanja \(p\).</li>
+      <li>U podzadatku 3d) pretpostavka je da se radi o \(\chi^{2}\) sa \(28\) stepeni slobode, a u 4. zadatku o \(\chi^{2}\) sa \(98\) stepeni slobode.</li>
+    </ul>
+  </div>
+
+
+    <div class="card odgovor">
+      <h2>Odgovor – 4. zadatak</h2>
+      <p>\(\boxed{0.680}\)</p>
+    </div>
+  </div>
+
+  <footer>Mathbrotherhood Powered by Muse Glimmer 1.5</footer>
+
+</body>
+</html>
+```
