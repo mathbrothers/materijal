@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teorija verovatnoće – II kolokvijum, Grupa A | Mathbrotherhood</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 19px;
+    }
+
+    h1 { color: #283e68; font-size: 36px; }
+    h2 { color: #283e68; margin-top: 0; font-size: 25px; }
+    h3 { color: #283e68; font-size: 21px; margin-bottom: 6px; }
+
+    .card {
+      padding: 22px 28px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border-left: 6px solid;
+      overflow-x: auto;
+    }
+
+    .zadatak { background: #eef5ff; border-color: #5278bc; }
+    .ideja   { background: #f0edff; border-color: #7161b5; }
+    .resenje { background: #edf9ee; border-color: #398a50; }
+    .napomena{ background: #fff0f0; border-color: #c34b4b; }
+    .odgovor { background: #e1f4e5; border-color: #207543; color: #124c2a; }
+    .odgovor h2 { color: #14532d; }
+
+    ul, ol { padding-left: 26px; }
+
+    table {
+      border-collapse: collapse;
+      margin: 14px 0;
+    }
+
+    th, td {
+      border: 1px solid #9fb3d1;
+      padding: 6px 12px;
+      text-align: center;
+    }
+
+    th { background: #dfeaf9; }
+
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0;
+    }
+
+    svg { display: block; max-width: 100%; height: auto; margin: 20px auto; }
+
+    hr { border: 0; border-top: 3px double #c2cbd9; margin: 45px 0; }
+
+    footer {
+      text-align: center;
+      margin-top: 45px;
+      color: #7a8190;
+      font-size: 15px;
+    }
+
+    @media (max-width: 600px) {
+      body { margin: 10px auto; padding: 10px; font-size: 17px; }
+      h1 { font-size: 28px; }
+      h2 { font-size: 22px; }
+      .card { padding: 15px 16px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Teorija verovatnoće – II kolokvijum, Grupa A</h1>
+  <p>Fakultet organizacionih nauka, 11. januar 2024. Rešenja svih pet zadataka (rezultati zaokruženi na 3 decimale).</p>
+
+  <hr>
+
+  <div class="card zadatak">
+    <h2>Zadatak 1</h2>
+    <p>Neprekidna slučajna promenljiva \(X\) data je funkcijom raspodele</p>
+    \[
+    F(x)=\begin{cases}
+      b, & x\le 1\\[4pt]
+      \dfrac{(x-1)^3}{27}, & 1\lt x\le 4\\[6pt]
+      3a, & x\gt 4
+    \end{cases}
+    \]
+    <p>a) Odrediti konstante \(a\) i \(b\); b) odrediti funkciju gustine i skicirati grafik; c) odrediti \(E(X)\); d) odrediti medijanu.</p>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Konstante se određuju iz graničnih uslova funkcije raspodele: \(F(-\infty)=0\) i \(F(+\infty)=1\), uz zahtev da \(F\) bude neopadajuća i desno neprekidna. Gustina je \(f=F'\) tamo gde \(F\) diferencira, medijana iz jednačine \(F(m)=\tfrac12\), a očekivanje kao \(\int x f(x)\,dx\) (smenom \(u=x-1\) dobija se čisti polinom).</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <h3>a) Konstante \(a\) i \(b\)</h3>
+    <p>iz \(F(-\infty)=0\): \(\quad b=0\);</p>
+    <p>iz \(F(+\infty)=1\): \(\quad 3a=1\ \Rightarrow\ a=\tfrac13\).</p>
+    <p>Kontrola: \(F\) je neopadajuća, \(F(1^-)=b=0=\lim_{x\to 1^+}F(x)\), a \(F(4)=\tfrac{27}{27}=1=3a\), pa je \(F\) neprekidna i u \(x=4\). Dakle \(b=0,\ a=\tfrac13\).</p>
+
+    <h3>b) Funkcija gustine</h3>
+    <p>izvan tačaka skoka \(F\) diferenciramo:</p>
+    \[
+    f(x)=F'(x)=\frac{3(x-1)^2}{27}=\frac{(x-1)^2}{9},\qquad 1\lt x\lt 4,
+    \]
+    \[
+    f(x)=0 \quad\text{za } x\le 1 \text{ i } x\ge 4 .
+    \]
+    <p>Kontrola normiranosti: \(\displaystyle\int_1^4\frac{(x-1)^2}{9}\,dx=\left[\frac{(x-1)^3}{27}\right]_1^4=1\).</p>
+
+    <svg viewBox="0 0 520 290" width="520" height="290" role="img" aria-label="Grafik gustine f(x)=(x-1)^2/9 na (1,4)">
+      <line x1="40" y1="220" x2="490" y2="220" stroke="#202838" stroke-width="1.6"/>
+      <line x1="60" y1="250" x2="60" y2="40" stroke="#202838" stroke-width="1.6"/>
+      <polygon points="490,220 478,215 478,225" fill="#202838"/>
+      <polygon points="60,40 55,52 65,52" fill="#202838"/>
+      <line x1="140" y1="220" x2="140" y2="220" stroke="none"/>
+      <line x1="140" y1="220" x2="140" y2="220" stroke="none"/>
+      <line x1="380" y1="220" x2="380" y2="60" stroke="#c34b4b" stroke-dasharray="5 4" stroke-width="1.2"/>
+      <line x1="60" y1="60" x2="380" y2="60" stroke="#c34b4b" stroke-dasharray="5 4" stroke-width="1.2"/>
+      <path d="M 140 220 Q 260 220 380 60" fill="none" stroke="#283e68" stroke-width="3"/>
+      <text x="128" y="242" font-size="16">1</text>
+      <text x="372" y="242" font-size="16">4</text>
+      <text x="40" y="242" font-size="16">0</text>
+      <text x="34" y="66" font-size="16">1</text>
+      <text x="470" y="242" font-size="16">\(x\)</text>
+      <text x="30" y="46" font-size="16">\(f\)</text>
+      <text x="392" y="66" font-size="15" fill="#283e68">\(f(4^-)=1\)</text>
+    </svg>
+
+    <h3>c) Očekivanje</h3>
+    <p>Smenom \(u=x-1\), \(du=dx\), \(u\in(0,3)\):</p>
+    \[
+    E(X)=\int_1^4 x\cdot\frac{(x-1)^2}{9}\,dx=\frac{1}{9}\int_0^3 (u+1)u^2\,du
+    =\frac{1}{9}\left[\frac{u^4}{4}+\frac{u^3}{3}\right]_0^3
+    =\frac{1}{9}\left(\frac{81}{4}+9\right)=\frac{29.25}{9}=3.25 .
+    \]
+
+    <h3>d) Medijana</h3>
+    <p>Rešavamo \(F(m)=\tfrac12\). Kako je \(F(1)=0\lt \tfrac12\lt 1=F(4)\), medijana leži u \((1,4)\):</p>
+    \[
+    \frac{(m-1)^3}{27}=\frac12\ \Rightarrow\ (m-1)^3=\frac{27}{2}\ \Rightarrow\ m=1+\sqrt[3]{13.5}=1+2.38110\ldots
+    \]
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <p>a) \(a=\dfrac13,\ b=0\). &nbsp; b) \(f(x)=\dfrac{(x-1)^2}{9}\) za \(1\lt x\lt 4\), \(0\) inače. &nbsp; c) \(\boxed{E(X)=\dfrac{13}{4}=3.250}\). &nbsp; d) \(\boxed{m=1+\sqrt[3]{13.5}\approx 3.381}\).</p>
+  </div>
+
+  <hr>
+
+  <div class="card zadatak">
+    <h2>Zadatak 2</h2>
+    <p>Pravilna homogena kocka numerisana brojevima \(2,2,4,4,6,6\) baca se 3 puta. \(X\) je broj dobijenih dvojki, \(Y\) zbir dobijenih brojeva. a) Zakon raspodele verovatnoća slučajne promenljive \((X,Y)\); b) \(E(X)\) i \(E(Y)\); c) \(E(Y\mid X=0)\).</p>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Svako bacanje daje \(2,4,6\) sa verovatnoćom \(\tfrac13\) svako, bacanja su nezavisna, pa je broj pojavljivanja trojke \((n_2,n_4,n_6)\) multinomna sa parametrima \((3;\tfrac13,\tfrac13,\tfrac13)\). Tada je \(X=n_2\) i \(Y=2n_2+4n_4+6n_6\), pa se sve mogućnosti \((n_2,n_4,n_6)\) lako nabroje i grupišu po \((X,Y)\).</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <h3>a) Zajednička raspodela</h3>
+    <p>Za \(n_2+n_4+n_6=3\): \(P(n_2,n_4,n_6)=\dfrac{3!}{n_2!\,n_4!\,n_6!}\left(\dfrac13\right)^3=\dfrac{3!}{n_2!\,n_4!\,n_6!}\cdot\dfrac{1}{27}\). Sve mogućnosti:</p>
+
+    <table>
+      <tr><th>\((n_2,n_4,n_6)\)</th><th>broj kombinacija</th><th>\(X\)</th><th>\(Y\)</th><th>verovatnoća</th></tr>
+      <tr><td>\((3,0,0)\)</td><td>1</td><td>3</td><td>6</td><td>\(1/27\)</td></tr>
+      <tr><td>\((2,1,0)\)</td><td>3</td><td>2</td><td>8</td><td>\(3/27\)</td></tr>
+      <tr><td>\((2,0,1)\)</td><td>3</td><td>2</td><td>10</td><td>\(3/27\)</td></tr>
+      <tr><td>\((1,2,0)\)</td><td>3</td><td>1</td><td>10</td><td>\(3/27\)</td></tr>
+      <tr><td>\((1,1,1)\)</td><td>6</td><td>1</td><td>12</td><td>\(6/27\)</td></tr>
+      <tr><td>\((1,0,2)\)</td><td>3</td><td>1</td><td>14</td><td>\(3/27\)</td></tr>
+      <tr><td>\((0,3,0)\)</td><td>1</td><td>0</td><td>12</td><td>\(1/27\)</td></tr>
+      <tr><td>\((0,2,1)\)</td><td>3</td><td>0</td><td>14</td><td>\(3/27\)</td></tr>
+      <tr><td>\((0,1,2)\)</td><td>3</td><td>0</td><td>16</td><td>\(3/27\)</td></tr>
+      <tr><td>\((0,0,3)\)</td><td>1</td><td>0</td><td>18</td><td>\(1/27\)</td></tr>
+    </table>
+
+    <p>Grupu po \((X,Y)\) dobijamo:</p>
+
+    <table>
+      <tr><th>\(X\backslash Y\)</th><td>6</td><td>8</td><td>10</td><td>12</td><td>14</td><td>16</td><td>18</td><td>\(P(X=x)\)</td></tr>
+      <tr><th>0</th><td>—</td><td>—</td><td>—</td><td>\(1/27\)</td><td>\(3/27\)</td><td>\(3/27\)</td><td>\(1/27\)</td><td>\(8/27\)</td></tr>
+      <tr><th>1</th><td>—</td><td>—</td><td>\(3/27\)</td><td>\(6/27\)</td><td>\(3/27\)</td><td>—</td><td>—</td><td>\(12/27\)</td></tr>
+      <tr><th>2</th><td>—</td><td>\(3/27\)</td><td>\(3/27\)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>\(6/27\)</td></tr>
+      <tr><th>3</th><td>\(1/27\)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>\(1/27\)</td></tr>
+      <tr><th>\(P(Y=y)\)</th><td>\(1/27\)</td><td>\(3/27\)</td><td>\(6/27\)</td><td>\(7/27\)</td><td>\(6/27\)</td><td>\(3/27\)</td><td>\(1/27\)</td><td>1</td></tr>
+    </table>
+
+    <p>Kontrole: \(X\sim\mathcal{B}\left(3,\tfrac13\right)\), redovi daju \(\tfrac{8}{27},\tfrac{12}{27},\tfrac{6}{27},\tfrac{1}{27}\); ukupan zbir je 1.</p>
+
+    <h3>b) \(E(X)\) i \(E(Y)\)</h3>
+    \[
+    E(X)=3\cdot\frac13=1,\qquad
+    E(Y)=3\cdot E(\text{jedan bacaji})=3\cdot\frac{2+4+6}{3}=3\cdot 4=12 .
+    \]
+    <p>Kontrola preko margine: \(E(Y)=\tfrac{1}{27}(6\cdot1+8\cdot3+10\cdot6+12\cdot7+14\cdot6+16\cdot3+18\cdot1)=\tfrac{324}{27}=12\).</p>
+
+    <h3>c) \(E(Y\mid X=0)\)</h3>
+    <p>Uslov \(X=0\) znači da u tri bacanja nije palo 2, tj. svako bacanje je 4 ili 6 sa verovatnoćom \(\tfrac12\). Tada je uslovno \(E(\text{jedno bacanje})=5\), pa</p>
+    \[
+    E(Y\mid X=0)=3\cdot 5=15 .
+    \]
+    <p>Iz uslovne raspodele: \(P(Y=12\mid X=0)=\tfrac18,\ P(14)=\tfrac38,\ P(16)=\tfrac38,\ P(18)=\tfrac18\), šta daje \(\tfrac{12+42+48+18}{8}=\tfrac{120}{8}=15\).</p>
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <p>a) Zajednička raspodela data tabelom gore. &nbsp; b) \(\boxed{E(X)=1,\quad E(Y)=12}\). &nbsp; c) \(\boxed{E(Y\mid X=0)=15}\).</p>
+  </div>
+
+  <hr>
+
+  <div class="card zadatak">
+    <h2>Zadatak 3</h2>
+    <p>Četiri osobe igraju flipper, svaka sa jednim žetonom. Svako ko ostane duže od 36 minuta sa jednim žetonom odličan je igrač. Vreme igranja sa jednim žetonom ima \(\chi^2\) raspodelu sa 32 stepena slobode. Kolika je verovatnoća da su bar tri od te četiri osobe odlični igrači?</p>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Prvo se računa \(p=P(T\gt 36)\) za \(T\sim\chi^2_{32}\) — verovatnoća da je jedna osoba odličan igrač. Pošto su osobe nezavisne, broj odličnih igrača je \(K\sim\mathcal{B}(4,p)\), a traži se \(P(K\ge 3)=\binom43 p^3(1-p)+p^4=4p^3-3p^4\).</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+    <p>Za paran broj stepena slobode \(\nu=2k\) važi</p>
+    \[
+    P(\chi^2_{2k}\gt x)=\sum_{j=0}^{k-1}e^{-x/2}\frac{(x/2)^j}{j!},
+    \]
+    <p>tj. \(P(\chi^2_{32}\gt 36)=P(\text{Puasonov}(18)\le 15)\). Uz \(x/2=18\):</p>
+    \[
+    p=e^{-18}\sum_{j=0}^{15}\frac{18^j}{j!}=0.28665\ldots\approx 0.287 .
+    \]
+    <p>Sada je \(K\sim\mathcal{B}(4,\,0.28665)\) i</p>
+    \[
+    P(K\ge 3)=\binom43 p^3(1-p)+p^4=4p^3-3p^4 .
+    \]
+    <p>S \(p=0.28665\): \(p^3=0.023554,\ p^4=0.006752\), pa</p>
+    \[
+    P(K\ge 3)=4\cdot 0.023554-3\cdot 0.006752=0.094215-0.020255=0.07396 .
+    \]
+  </div>
+
+  <div class="card napomena">
+    <h2>Napomena</h2>
+    <p>Gruba procera preko centralne granične teoreme (\(\mu=32,\ \sigma=8\)) daje \(p\approx 0.278\) i rezultat \(\approx 0.069\) — neophodno je uzeti tačnu (Hi-kvadrat) verovatnoću \(p=0.28665\) da bi se dobilo zaokruživanje na 0.074.</p>
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <p>\(\boxed{P(\text{bar 3 od 4})=4p^3-3p^4\approx 0.074}\), gde je \(p=P(\chi^2_{32}\gt 36)\approx 0.287\).</p>
+  </div>
+
+  <hr>
+
+  <div class="card zadatak">
+    <h2>Zadatak 4</h2>
+    <p>Data je funkcija gustine slučajne promenljive \((X,Y)\): \(f(x,y)=m\) na oblasti \(0\lt x\lt y\lt 2\), i \(f(x,y)=0\) van nje.</p>
+    <p>a) Odrediti konstantu \(m\); b) odrediti verovatnoću tražene oblasti (u izvoru je zapis izobličen — vidi Napomenu).</p>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Gustina je konstantna, pa je \(P((X,Y)\in A)=m\cdot |A|\), gde je \(|A|\) površina oblasti. Nosilac je trougao \(0\lt x\lt y\lt 2\) površine 2, odakle \(m=\tfrac12\). Svaka verovatnoća se svodi na površinu preseka te oblasti sa traženom oblasti.</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <h3>a) Konstanta \(m\)</h3>
+    <p>Oblast \(\{(x,y):0\lt x\lt y\lt 2\}\) je pravougli trougao sa temenima \((0,0),(0,2),(2,2)\) površine \(\tfrac{2\cdot 2}{2}=2\), pa</p>
+    \[
+    1=\iint f(x,y)\,dx\,dy=m\cdot 2\ \Rightarrow\ m=\frac12 .
+    \]
+    <p>Marginalne gustine: \(f_X(x)=\displaystyle\int_x^2 \frac12\,dy=\frac{2-x}{2}\) za \(0\lt x\lt 2\), i \(f_Y(y)=\displaystyle\int_0^y\frac12\,dx=\frac{y}{2}\) za \(0\lt y\lt 2\). Promenljive nisu nezavisne.</p>
+
+    <svg viewBox="0 0 340 300" width="340" height="300" role="img" aria-label="Oblast 0&lt;x&lt;y&lt;2">
+      <line x1="50" y1="250" x2="300" y2="250" stroke="#202838" stroke-width="1.5"/>
+      <line x1="60" y1="270" x2="60" y2="40" stroke="#202838" stroke-width="1.5"/>
+      <polygon points="60,250 60,110 200,110" fill="#cfe3ff" stroke="#283e68" stroke-width="2.5"/>
+      <line x1="60" y1="250" x2="200" y2="110" stroke="#5278bc" stroke-dasharray="5 4" stroke-width="1.2"/>
+      <text x="42" y="268" font-size="16">\(0\)</text>
+      <text x="18" y="116" font-size="16">\(2\)</text>
+      <text x="206" y="106" font-size="16">\((2,2)\)</text>
+      <text x="292" y="268" font-size="16">\(x\)</text>
+      <text x="34" y="46" font-size="16">\(y\)</text>
+      <text x="212" y="176" font-size="15" fill="#283e68">\(y=x\)</text>
+      <text x="98" y="140" font-size="15" fill="#283e68">\(0\lt x\lt y\lt 2\)</text>
+    </svg>
+
+    <h3>b) Verovatnoća</h3>
+    <p>Opšte pravilo: \(P((X,Y)\in A)=\tfrac12\,|A\cap\{0\lt x\lt y\lt 2\}|\). Za najčešće čitane variante:</p>
+
+    <table>
+      <tr><th>Događaj</th><th>Površina preseka</th><th>Verovatnoća</th></tr>
+      <tr><td>\(Y\lt 1\)</td><td>\(1/2\)</td><td>\(1/4=0.250\)</td></tr>
+      <tr><td>\(X\lt 1/2,\ Y\lt 1\)</td><td>\(\int_0^{1/2}(1-x)dx=3/8\)</td><td>\(3/16=0.1875\)</td></tr>
+      <tr><td>\(X\gt 1/2,\ Y\lt 1\)</td><td>\(\int_{1/2}^{1}(1-x)dx=1/8\)</td><td>\(1/16=0.0625\)</td></tr>
+      <tr><td>\(X+Y\lt 1\)</td><td>trouglo sa temenima \((0,0),(0,1),(\tfrac12,\tfrac12)\): \(1/4\)</td><td>\(1/8=0.125\)</td></tr>
+    </table>
+  </div>
+
+  <div class="card napomena">
+    <h2>Napomena</h2>
+    <p>Iz PDF zapisa deo pod b) (\(P(\ldots)\)) nije čitljiv — zagrada je izobličenja radi. U tabeli su izračunate sve realne varijante; javiti tačan zapis događaja pa se ostavlja samo odgovarajući red. U svakom slučaju \(m=\tfrac12\).</p>
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <p>a) \(\boxed{m=\dfrac12}\). &nbsp; b) \(\boxed{P((X,Y)\in A)=\tfrac12|A|}\) — za navedene variante: \(0.250,\ 0.1875,\ 0.0625,\ 0.125\).</p>
+  </div>
+
+  <hr>
+
+  <div class="card zadatak">
+    <h2>Zadatak 5</h2>
+    <p>a) \(P(|X+0.8|\gt 2.75)\) ako \(X\sim N(0,1)\); b) \(P(3\le X\le 11)\) ako \(X\) ima Puasonovu raspodelu sa parametrom 5; c) konstantu \(a\) ako je \(P(a\lt X\lt 2)=0.354\) i \(X\sim t_{19}\); d) konstante \(a\) i \(b\) ako je \(P(a\lt X\lt b)=0.65\) i \(P(X\gt a)=0.70\), a \(X\sim\chi^2_3\).</p>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Sve se svodi na normalizaciju i čitanje tablica: apsolutna nejednakost se razlaže na dva repa standardizovane normalne raspodele; za Puasonovu koristimo kumulativne verovatnoće \(P(3\le X\le 11)=F(11)-F(2)\); za \(t_{19}\) koristimo neparnost (\(F(2)=1-P(T\gt 2)\)) i traženi kvantil; za \(\chi^2_3\) tražimo kvantile donjeg i gornjeg repa, pri čemu je \(P(X\gt b)=0.70-0.65=0.05\).</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <h3>a)</h3>
+    \[
+    |X+0.8|\gt 2.75\iff X\gt 1.95\ \text{ ili }\ X\lt -3.55 ,
+    \]
+    \[
+    P=Q(1.95)+Q(3.55)=0.025588+0.000193=0.025781 .
+    \]
+
+    <h3>b)</h3>
+    <p>Za \(X\sim\text{Puasonova}(5)\):</p>
+    \[
+    P(3\le X\le 11)=F(11)-F(2),\quad F(2)=e^{-5}\left(1+5+\frac{25}{2}\right)=0.124652,
+    \]
+    \[
+    F(11)=0.994547\ \Rightarrow\ P=0.994547-0.124652=0.869895 .
+    \]
+
+    <h3>c)</h3>
+    <p>Iz tablica za \(t_{19}\): \(P(T\gt 2)=0.0300\), dakle \(F_{19}(2)=0.9700\). Tada</p>
+    \[
+    P(a\lt X\lt 2)=F_{19}(2)-F_{19}(a)=0.354\ \Rightarrow\ F_{19}(a)=0.9700-0.354=0.6160 .
+    \]
+    <p>Tražimo \(a\) takvo da je \(P(T_{19}\gt a)=0.384\). Kako je \(0.616\gt 0.5\), sledi \(a\gt 0\), a interpolacijom tablice (\(P(T\gt 0.40)\approx 0.257,\ P(T\gt 0.35)\approx 0.391\)) dobija se \(a\approx 0.299\).</p>
+
+    <h3>d)</h3>
+    <p>Iz \(P(X\gt a)=0.70\) sledi da je \(a\) 30. percentil raspodele \(\chi^2_3\), a iz
+    \(P(a\lt X\lt b)=0.65\) sledi \(P(X\gt b)=0.70-0.65=0.05\), tj. \(b\) je 95. percentil. Za \(\nu=3\) tačna funkcija repa je</p>
+    \[
+    P(\chi^2_3\gt x)=2\left(1-\Phi(\sqrt{x})\right)+\sqrt{\frac{2x}{\pi}}\,e^{-x/2},
+    \]
+    <p>pa rešavanjem \(2(1-\Phi(\sqrt a))+\sqrt{2a/\pi}\,e^{-a/2}=0.70\) dobija se \(a=1.4237\ldots\), a iz tablice je \(b=7.815\) (gornji 5\% rep za \(\nu=3\)).</p>
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <p>a) \(\boxed{0.026}\) &nbsp; b) \(\boxed{0.870}\) &nbsp; c) \(\boxed{a\approx 0.299}\) &nbsp; d) \(\boxed{a\approx 1.424,\quad b\approx 7.815}\)</p>
+  </div>
+
+  <footer>Mathbrotherhood Powered by Qwen4 35B</footer>
+
+</body>
+</html>
+```
