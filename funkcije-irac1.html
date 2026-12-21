@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matematičko rešenje | Mathbrotherhood</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: [
+          'script', 'noscript', 'style',
+          'textarea', 'pre', 'code'
+        ]
+      }
+    };
+  </script>
+
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 19px;
+    }
+
+    h1 {
+      color: #283e68;
+      font-size: 36px;
+    }
+
+    h2 {
+      color: #283e68;
+      margin-top: 0;
+      font-size: 25px;
+    }
+
+    .card {
+      padding: 22px 28px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border-left: 6px solid;
+      overflow-x: auto;
+    }
+
+    .zadatak {
+      background: #eef5ff;
+      border-color: #5278bc;
+    }
+
+    .ideja {
+      background: #f0edff;
+      border-color: #7161b5;
+    }
+
+    .resenje {
+      background: #edf9ee;
+      border-color: #398a50;
+    }
+
+    .odgovor {
+      background: #e1f4e5;
+      border-color: #207543;
+      color: #124c2a;
+    }
+
+    .odgovor h2 {
+      color: #14532d;
+    }
+
+    ul, ol {
+      padding-left: 26px;
+    }
+
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 20px auto;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 45px;
+      color: #7a8190;
+      font-size: 15px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 10px auto;
+        padding: 10px;
+        font-size: 17px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .card {
+        padding: 15px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Matematičko rešenje</h1>
+
+  <div class="card zadatak">
+    <h2>Zadatak</h2>
+    <p>Ispitati tok i skicirati grafik funkcije</p>
+    \[ f(x)=-2x-\sqrt{3x^{2}+6x}. \]
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Ispituju se domen, nule, znak, parnost, asymptote, monotonost, konveksnost i grafik.</p>
+    <p>Kosoasymptote se dobijaju Maklorenovim razvojem. Prilikom iznošenja faktora \(x^{2}\) ispod korena obavezno se koristi apsolutna vrednost:</p>
+    \[ \sqrt{3x^{2}+6x}=\sqrt{3}\,\left|x\right|\sqrt{1+\frac{2}{x}}. \]
+    <p>Slučajevi \(x\to +\infty\) i \(x\to -\infty\) razdvajaju se tek nakon uvođenja \(\left|x\right|\), a ostatak u razvoju označava se malim slovom \(o\).</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <h3 style="color:#283e68;">1. Domen</h3>
+    <p>Funkcija je definisana kada je izraz pod korenom nenegativan:</p>
+    \[ 3x^{2}+6x \geq 0 \]
+    \[ 3x(x+2) \geq 0 \]
+    \[ x \leq -2 \quad \text{ili} \quad x \geq 0. \]
+    <p>Domen je</p>
+    \[ D(f)=(-\infty,-2]\cup[0,\infty). \]
+    <p>Na krajevima domena važi</p>
+    \[ f(-2)=4, \qquad f(0)=0. \]
+
+    <h3 style="color:#283e68;">2. Parnost</h3>
+    <p>Domen funkcije nije simetričan u odnosu na početak koordinatnog sistema, pa funkcija ne može biti ni parna ni neparna.</p>
+
+    <h3 style="color:#283e68;">3. Nule i znak funkcije</h3>
+    <p>Rešavamo \(f(x)=0\):</p>
+    \[ -2x=\sqrt{3x^{2}+6x}. \]
+    <p>Desna strana je nenegativna, pa mora biti \(x\leq 0\). Kvadriranjem dobijamo</p>
+    \[ 4x^{2}=3x^{2}+6x \]
+    \[ x^{2}-6x=0 \]
+    \[ x(x-6)=0. \]
+    <p>Vrednost \(x=6\) nije u domenu i ne zadovoljava uslov \(x\leq 0\). Preostaje jedinstvena nula</p>
+    \[ x=0. \]
+
+    <p>Za \(x\lt -2\), obe strane \(-2x\) i \(\sqrt{3x^{2}+6x}\) su nenegativne, a</p>
+    \[ (-2x)^{2}-(3x^{2}+6x)=4x^{2}-3x^{2}-6x=x^{2}-6x\gt 0, \]
+    <p>pa je \(f(x)\gt 0\). Za \(x\gt 0\) je \(-2x\lt 0\) i \(-\sqrt{3x^{2}+6x}\lt 0\), pa je \(f(x)\lt 0\).</p>
+    <p>Znak funkcije je prema tome:</p>
+    \[ f(x)\gt 0 \quad \text{za } x\in(-\infty,-2], \qquad f(0)=0, \qquad f(x)\lt 0 \quad \text{za } x\gt 0. \]
+
+    <h3 style="color:#283e68;">4. Asymptote</h3>
+    <p>Na krajevima domena \(x=-2\) i \(x=0\) funkcija ima konačne vrednosti, pa nema vertikalnih asymptota.</p>
+
+    <p>Za kosoasymptote pišemo:</p>
+    \[ \sqrt{3x^{2}+6x}=\sqrt{3}\,\left|x\right|\sqrt{1+\frac{2}{x}}. \]
+    <p>Maklorenov razvoj oko \(u=0\) glasi</p>
+    \[ (1+u)^{\frac{1}{2}}=1+\frac{u}{2}-\frac{u^{2}}{8}+\frac{u^{3}}{16}+o(u^{4}), \]
+    <p>a za \(u=\frac{2}{x}\) dobijamo</p>
+    \[ \sqrt{1+\frac{2}{x}}=1+\frac{1}{x}-\frac{1}{2x^{2}}+\frac{1}{2x^{3}}+o\left(\frac{1}{x^{3}}\right). \]
+
+    <h4>Kosoasymptota za \(x\to +\infty\)</h4>
+    <p>Za velike pozitivne \(x\) je \(\left|x\right|=x\), pa je</p>
+    \[ \sqrt{3x^{2}+6x}=\sqrt{3}\,x\left(1+\frac{1}{x}-\frac{1}{2x^{2}}+o\left(\frac{1}{x^{2}}\right)\right) \]
+    \[ =\sqrt{3}\,x+\sqrt{3}-\frac{\sqrt{3}}{2x}+o\left(\frac{1}{x}\right). \]
+    <p>Otuda</p>
+    \[ f(x)=-(2+\sqrt{3})x-\sqrt{3}+\frac{\sqrt{3}}{2x}+o\left(\frac{1}{x}\right), \]
+    <p>pa je kosoasymptota za \(x\to +\infty\)</p>
+    \[ y=-(2+\sqrt{3})x-\sqrt{3}. \]
+    <p>Grafik se njoj približava odozgo.</p>
+
+    <h4>Kosoasymptota za \(x\to -\infty\)</h4>
+    <p>Za velike negativne \(x\) je \(\left|x\right|=-x\), pa je</p>
+    \[ \sqrt{3x^{2}+6x}=-\sqrt{3}\,x\left(1+\frac{1}{x}-\frac{1}{2x^{2}}+o\left(\frac{1}{x^{2}}\right)\right) \]
+    \[ =-\sqrt{3}\,x-\sqrt{3}+\frac{\sqrt{3}}{2x}+o\left(\frac{1}{x}\right). \]
+    <p>Otuda</p>
+    \[ f(x)=-(2-\sqrt{3})x+\sqrt{3}-\frac{\sqrt{3}}{2x}+o\left(\frac{1}{x}\right), \]
+    <p>pa je kosoasymptota za \(x\to -\infty\)</p>
+    \[ y=-(2-\sqrt{3})x+\sqrt{3}. \]
+    <p>Grafik se njoj približava odozgo.</p>
+
+    <h3 style="color:#283e68;">5. Monotonost i ekstremi</h3>
+    <p>Na unutrašnjosti domena prvi izvod je</p>
+    \[ f'(x)=-2-\frac{6x+6}{2\sqrt{3x^{2}+6x}}=-2-\frac{3x+3}{\sqrt{3x^{2}+6x}}. \]
+    <p>Uslov \(f'(x)=0\) glasi</p>
+    \[ \frac{3x+3}{\sqrt{3x^{2}+6x}}=-2. \]
+    <p>Zato mora biti \(x\lt -1\). Kvadriranjem dobijamo</p>
+    \[ 9(x+1)^{2}=4(3x^{2}+6x) \]
+    \[ x^{2}+2x-3=0 \]
+    \[ (x+3)(x-1)=0. \]
+    <p>Kandidat \(x=1\) ne zadovoljava znak pre kvadriranja. Ostaje</p>
+    \[ x=-3. \]
+    <p>Znak prvog izvoda je negativan na \((-\infty,-3)\), pozitivan na \((-3,-2)\), a za svaki \(x\gt 0\) je \(f'(x)\lt 0\). Zato funkcija opada na \((-\infty,-3]\), raste na \([-3,-2]\) i opada na \([0,\infty)\).</p>
+    <p>Tačka</p>
+    \[ (-3,\,f(-3))=(-3,\,6-\sqrt{9})=(-3,3) \]
+    <p>je minimum leve grane i najniža tačka cele funkcije.</p>
+
+    <h3 style="color:#283e68;">6. Konveksnost</h3>
+    <p>Drugi izvod je</p>
+    \[ f''(x)=\frac{9}{(3x^{2}+6x)^{\frac{3}{2}}}. \]
+    <p>Za svaki \(x\) iz unutrašnjosti domena je \(f''(x)\gt 0\). Zato funkcija nema tačaka preloma, a grafik je konveksan na obe grane.</p>
+
+    <h3 style="color:#283e68;">7. Pomoćne vrednosti za skicu</h3>
+    \[ f(-10)=20-\sqrt{240}\approx 4.51, \qquad f(-8)=4, \qquad f(-6)=12-6\sqrt{2}\approx 3.52, \]
+    \[ f(-4)=8-2\sqrt{6}\approx 3.10, \qquad f(-3)=3, \qquad f(-2)=4, \]
+    \[ f(0)=0, \qquad f(1)=-5, \qquad f(2)=-4-2\sqrt{6}\approx -8.90, \qquad f(3)=-6-3\sqrt{5}\approx -12.71. \]
+
+    <h3 style="color:#283e68;">8. Grafik</h3>
+    <p>Na slici iscrtane su obe grane funkcije i obe kosoasymptote isprekidanim linijama.</p>
+
+    <svg viewBox="0 0 800 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grafik funkcije f(x) = -2x minus sqrt(3x kvadrat plus 6x)">
+      <g stroke="#e4e8ee" stroke-width="1">
+        <line x1="100" y1="30" x2="100" y2="600"/>
+        <line x1="160" y1="30" x2="160" y2="600"/>
+        <line x1="220" y1="30" x2="220" y2="600"/>
+        <line x1="280" y1="30" x2="280" y2="600"/>
+        <line x1="340" y1="30" x2="340" y2="600"/>
+        <line x1="460" y1="30" x2="460" y2="600"/>
+        <line x1="520" y1="30" x2="520" y2="600"/>
+        <line x1="400" y1="180" x2="760" y2="180"/>
+        <line x1="400" y1="340" x2="760" y2="340"/>
+        <line x1="400" y1="420" x2="760" y2="420"/>
+        <line x1="400" y1="500" x2="760" y2="500"/>
+      </g>
+      <line x1="40" y1="161" x2="340" y2="215" stroke="#c34b4b" stroke-width="2.5" stroke-dasharray="10 8"/>
+      <line x1="400" y1="295" x2="490" y2="518" stroke="#c34b4b" stroke-width="2.5" stroke-dasharray="10 8"/>
+      <polyline fill="none" stroke="#283e68" stroke-width="3.5" stroke-linecap="round" points="100,170 160,180 220,190 250,194 280,198 310,200 325,199 340,180"/>
+      <polyline fill="none" stroke="#283e68" stroke-width="3.5" stroke-linecap="round" points="400,260 415,319 430,360 460,438 490,513 520,589"/>
+      <defs>
+        <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#202838"/>
+        </marker>
+      </defs>
+      <line x1="30" y1="260" x2="770" y2="260" stroke="#202838" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <line x1="400" y1="600" x2="400" y2="25" stroke="#202838" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <g fill="#207543">
+        <circle cx="340" cy="180" r="5"/>
+        <circle cx="310" cy="200" r="5"/>
+        <circle cx="400" cy="260" r="5"/>
+        <circle cx="430" cy="360" r="4"/>
+      </g>
+      <g font-family="Georgia, serif" font-size="19" fill="#202838">
+        <text x="748" y="255">x</text>
+        <text x="408" y="38">y</text>
+        <text x="350" y="172">(-2, 4)</text>
+        <text x="310" y="228">(-3, 3)</text>
+        <text x="410" y="252">(0, 0)</text>
+        <text x="438" y="355">(1, -5)</text>
+        <text x="48" y="152">asymptota</text>
+        <text x="48" y="140">x → −∞</text>
+        <text x="500" y="530">asymptota</text>
+        <text x="500" y="512">x → +∞</text>
+        <text x="84" y="280">-10</text>
+        <text x="144" y="280">-8</text>
+        <text x="204" y="280">-6</text>
+        <text x="264" y="280">-4</text>
+        <text x="324" y="280">-2</text>
+        <text x="452" y="280">2</text>
+        <text x="512" y="280">4</text>
+        <text x="370" y="176">4</text>
+        <text x="370" y="336">-4</text>
+        <text x="370" y="416">-8</text>
+        <text x="370" y="496">-12</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <p>Domen: \(\boxed{D(f)=(-\infty,-2]\cup[0,\infty)}\).</p>
+    <p>Nula: \(\boxed{x=0}\). Funkcija nije parna ni neparna.</p>
+    <p>Kosoasymptota za \(x\to +\infty\): \(\boxed{y=-(2+\sqrt{3})x-\sqrt{3}}\).</p>
+    <p>Kosoasymptota za \(x\to -\infty\): \(\boxed{y=-(2-\sqrt{3})x+\sqrt{3}}\).</p>
+    <p>Minimum: \(\boxed{(-3,3)}\). Funkcija je konveksna na obe grane.</p>
+  </div>
+
+  <footer>Mathbrotherhood Powered by Muse Glimmer 1.5</footer>
+
+</body>
+</html>
