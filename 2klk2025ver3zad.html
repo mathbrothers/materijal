@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matematičko rešenje | Mathbrotherhood</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: [
+          'script', 'noscript', 'style',
+          'textarea', 'pre', 'code'
+        ]
+      }
+    };
+  </script>
+
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 19px;
+    }
+
+    h1 {
+      color: #283e68;
+      font-size: 36px;
+    }
+
+    h2 {
+      color: #283e68;
+      margin-top: 0;
+      font-size: 25px;
+    }
+
+    .card {
+      padding: 22px 28px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border-left: 6px solid;
+      overflow-x: auto;
+    }
+
+    .zadatak {
+      background: #eef5ff;
+      border-color: #5278bc;
+    }
+
+    .ideja {
+      background: #f0edff;
+      border-color: #7161b5;
+    }
+
+    .resenje {
+      background: #edf9ee;
+      border-color: #398a50;
+    }
+
+    .napomena {
+      background: #fff0f0;
+      border-color: #c34b4b;
+    }
+
+    .odgovor {
+      background: #e1f4e5;
+      border-color: #207543;
+      color: #124c2a;
+    }
+
+    .odgovor h2 {
+      color: #14532d;
+    }
+
+    ul, ol {
+      padding-left: 26px;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 18px auto;
+      text-align: center;
+    }
+
+    th, td {
+      border: 1px solid #9aa7bd;
+      padding: 8px 16px;
+    }
+
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 20px auto;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 45px;
+      color: #7a8190;
+      font-size: 15px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 10px auto;
+        padding: 10px;
+        font-size: 17px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .card {
+        padding: 15px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Matematičko rešenje</h1>
+
+  <div class="card zadatak">
+    <h2>Zadatak</h2>
+    <p>Izračunati:</p>
+    <ol type="a">
+      <li>konstantu \(b\) ako \(X\) ima \(U(4,b)\) i ako je \(P(X &lt; 7.6) = 0.6\);</li>
+      <li>konstante \(a\) i \(b\) ako je \(P(a &lt; X &lt; b) = 0.25\) i \(P(X &gt; b) = 0.05\) i ako \(X\) ima \(\chi^2_{20}\);</li>
+      <li>konstantu \(b\) ako je \(P(3.87 &lt; X &lt; b) = 0.04\) i \(P(X &gt; 3.87) = 0.05\) i ako \(X\) ima \(F_{20,6}\);</li>
+      <li>verovatnoću \(P(2 &lt; X &lt; 13)\) ako \(X\) ima \(\mathrm{P}(2)\);</li>
+      <li>konstante \(a\) i \(b\) ako je \(P(-1 &lt; X &lt; 5) = 3 \cdot P(X &gt; 5) = 6 \cdot P(X &lt; -1)\) i ako \(X\) ima \(U(a,b)\).</li>
+    </ol>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Za uniformnu raspodelu verovatnoća je razmera dužine preseka intervala raspodele i zadatog intervala. Za \(\chi^2\) i \(F\) raspodelu prvo se iz zadatih repova dobijaju potrebne akumulirane verovatnoće, a zatim se odgovarajući kvantili čitaju iz tabela za desni rep. Kod Poasonove raspodele koristi se funkcija raspodele, tj. \(P(2 &lt; X &lt; 13) = F(12) - F(2)\).</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <h3>a) \(X \sim U(4,b)\)</h3>
+    <p>Pošto je \(7.6\) unutra intervala \((4,b)\),</p>
+    <p>\[
+      P(X &lt; 7.6) = \frac{7.6 - 4}{b - 4} = 0.6.
+    \]</p>
+    <p>Odatle je</p>
+    <p>\[
+      b - 4 = \frac{3.6}{0.6} = 6, \qquad \boxed{b = 10}.
+    \]</p>
+
+    <h3>b) \(X \sim \chi^2_{20}\)</h3>
+    <p>Iz \(P(X &gt; b) = 0.05\) sledi da je \(b\) gornji \(5\%\) kvantile, tj. \(95\%\) percentil raspodele \(\chi^2_{20}\). Iz tabele za \(\chi^2\) dobija se</p>
+    <p>\[
+      b \approx 31{,}41.
+    \]</p>
+    <p>Takođe je \(P(X \le b) = 0.95\). Iz</p>
+    <p>\[
+      P(a &lt; X &lt; b) = P(X &lt; b) - P(X &lt; a)
+    \]</p>
+    <p>dobija se</p>
+    <p>\[
+      P(X &lt; a) = 0.95 - 0.25 = 0.70.
+    \]</p>
+    <p>Dakle, \(a\) je \(70\%\) percentil raspodele \(\chi^2_{20}\), tj. gornji \(30\%\) kvantile. Iz tabele se dobija</p>
+    <p>\[
+      a \approx 22{,}81.
+    \]</p>
+    <p>Znači,</p>
+    <p>\[
+      \boxed{a \approx 22{,}81, \qquad b \approx 31{,}41}.
+    \]</p>
+
+    <h3>c) \(X \sim F_{20,6}\)</h3>
+    <p>Pošto su događaji \((3.87 &lt; X &lt; b)\) i \((X &gt; b)\) disjunktni i njihovom unijom nastaje \((X &gt; 3.87)\), važi</p>
+    <p>\[
+      P(X &gt; 3.87) = P(3.87 &lt; X &lt; b) + P(X &gt; b).
+    \]</p>
+    <p>Zbog toga je</p>
+    <p>\[
+      P(X &gt; b) = 0.05 - 0.04 = 0.01.
+    \]</p>
+    <p>Dakle, \(b\) je gornji \(1\%\) kvantile, tj. \(99\%\) percentil raspodele \(F_{20,6}\) (sa \(20\) stepeni slobode u brojniku i \(6\) u imeniocu). Iz tabele za \(F\) raspodelu dobija se</p>
+    <p>\[
+      \boxed{b \approx 7{,}4}.
+    \]</p>
+
+    <h3>d) \(X \sim \mathrm{P}(2)\)</h3>
+    <p>Za diskretnu raspodelu</p>
+    <p>\[
+      P(2 &lt; X &lt; 13) = P(X \le 12) - P(X \le 2).
+    \]</p>
+    <p>Iz tabele za Poasonovu raspodelu sa parametrom \(2\),</p>
+    <p>\[
+      P(X \le 12) \approx 1{,}0000.
+    \]</p>
+    <p>Bezposredno računanje daje i</p>
+    <p>\[
+      P(X \le 2) = e^{-2}\left(1 + 2 + \frac{2^2}{2!}\right) = 5e^{-2} \approx 0{,}6767.
+    \]</p>
+    <p>Prema tome,</p>
+    <p>\[
+      P(2 &lt; X &lt; 13) \approx 1 - 0.6767 = 0{,}3233.
+    \]</p>
+    <p>Znači,</p>
+    <p>\[
+      \boxed{P(2 &lt; X &lt; 13) \approx 0{,}3233}.
+    \]</p>
+
+    <h3>e) \(X \sim U(a,b)\)</h3>
+    <p>Sva tri intervala \((-\infty, -1)\), \((-1, 5)\) i \((5, \infty)\) daju pozitivnu verovatnoću, pa mora biti \(a &lt; -1\) i \(b &gt; 5\). Neka je</p>
+    <p>\[
+      P(X &lt; -1) = t.
+    \]</p>
+    <p>Tada je, po zadatku,</p>
+    <p>\[
+      P(-1 &lt; X &lt; 5) = 6t, \qquad P(X &gt; 5) = 2t.
+    \]</p>
+    <p>Ovi događaji su disjunktni i pokrivaju ceo prostor uzajamno isključivih ishoda, pa je</p>
+    <p>\[
+      6t + 2t + t = 1, \qquad t = \frac{1}{9}.
+    \]</p>
+    <p>Za uniformnu raspodelu</p>
+    <p>\[
+      P(-1 &lt; X &lt; 5) = \frac{5 - (-1)}{b - a} = \frac{6}{b - a} = 6t = \frac{6}{9},
+    \]</p>
+    <p>odakle je</p>
+    <p>\[
+      b - a = 9.
+    \]</p>
+    <p>Takođe,</p>
+    <p>\[
+      P(X &lt; -1) = \frac{-1 - a}{b - a} = \frac{1}{9},
+    \]</p>
+    <p>pa je \(-1 - a = 1\), tj. \(a = -2\). Konačno, \(b = a + 9 = 7\).</p>
+    <p>Znači,</p>
+    <p>\[
+      \boxed{a = -2, \qquad b = 7}.
+    \]</p>
+
+    <h3>Pregled rezultata</h3>
+    <table>
+      <tr>
+        <th>Delić</th>
+        <th>Raspodela</th>
+        <th>Rezultat</th>
+      </tr>
+      <tr>
+        <td>a)</td>
+        <td>\(U(4,b)\)</td>
+        <td>\(b = 10\)</td>
+      </tr>
+      <tr>
+        <td>b)</td>
+        <td>\(\chi^2_{20}\)</td>
+        <td>\(a \approx 22{,}81,\; b \approx 31{,}41\)</td>
+      </tr>
+      <tr>
+        <td>c)</td>
+        <td>\(F_{20,6}\)</td>
+        <td>\(b \approx 7{,}4\)</td>
+      </tr>
+      <tr>
+        <td>d)</td>
+        <td>\(\mathrm{P}(2)\)</td>
+        <td>\(P(2 &lt; X &lt; 13) \approx 0{,}3233\)</td>
+      </tr>
+      <tr>
+        <td>e)</td>
+        <td>\(U(a,b)\)</td>
+        <td>\(a = -2,\; b = 7\)</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card napomena">
+    <h2>Napomena</h2>
+    <p>Tablice za \(\chi^2\) i \(F\) raspodelu obično su date preko gornjeg repa, tj. kroz vrednosti \(\alpha = P(X &gt; x)\). Zato se u delovima b) i c) prvo morao odrediti odgovarajući gornji rep: u b) za \(a\) to je \(P(X &gt; a) = 0.30\), a u c) za \(b\) to je \(P(X &gt; b) = 0.01\).</p>
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <table>
+      <tr>
+        <th>Delić</th>
+        <th>Rezultat</th>
+      </tr>
+      <tr>
+        <td>a)</td>
+        <td>\(\boxed{b = 10}\)</td>
+      </tr>
+      <tr>
+        <td>b)</td>
+        <td>\(\boxed{a \approx 22{,}81, \quad b \approx 31{,}41}\)</td>
+      </tr>
+      <tr>
+        <td>c)</td>
+        <td>\(\boxed{b \approx 7{,}4}\)</td>
+      </tr>
+      <tr>
+        <td>d)</td>
+        <td>\(\boxed{P(2 &lt; X &lt; 13) \approx 0{,}3233}\)</td>
+      </tr>
+      <tr>
+        <td>e)</td>
+        <td>\(\boxed{a = -2, \quad b = 7}\)</td>
+      </tr>
+    </table>
+  </div>
+
+  <footer>Mathbrotherhood Powered by Muse Glimmer 1.5</footer>
+
+</body>
+</html>
