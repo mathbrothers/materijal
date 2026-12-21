@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matematičko rešenje | Mathbrotherhood</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: [
+          'script', 'noscript', 'style',
+          'textarea', 'pre', 'code'
+        ]
+      }
+    };
+  </script>
+
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 19px;
+    }
+
+    h1 {
+      color: #283e68;
+      font-size: 36px;
+    }
+
+    h2 {
+      color: #283e68;
+      margin-top: 0;
+      font-size: 25px;
+    }
+
+    .card {
+      padding: 22px 28px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border-left: 6px solid;
+      overflow-x: auto;
+    }
+
+    .zadatak {
+      background: #eef5ff;
+      border-color: #5278bc;
+    }
+
+    .ideja {
+      background: #f0edff;
+      border-color: #7161b5;
+    }
+
+    .resenje {
+      background: #edf9ee;
+      border-color: #398a50;
+    }
+
+    .napomena {
+      background: #fff0f0;
+      border-color: #c34b4b;
+    }
+
+    .odgovor {
+      background: #e1f4e5;
+      border-color: #207543;
+      color: #124c2a;
+    }
+
+    .odgovor h2 {
+      color: #14532d;
+    }
+
+    ul, ol {
+      padding-left: 26px;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 18px auto;
+      text-align: center;
+    }
+
+    th, td {
+      border: 1px solid #9aa7bd;
+      padding: 8px 16px;
+    }
+
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 20px auto;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 45px;
+      color: #7a8190;
+      font-size: 15px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 10px auto;
+        padding: 10px;
+        font-size: 17px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .card {
+        padding: 15px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Matematičko rešenje</h1>
+
+  <div class="card zadatak">
+    <h2>Zadatak</h2>
+    <p>Četvoro prijatelja igra video igricu „Preživljavanje“. Svako ima samo jedan pokušaj. Vreme preživljavanja u igrici podleže Hi-kvadrat raspodeli sa \(32\) stepena slobode. Igrač se smatra majstorom ako preživi duže od \(36\) minuta. Kolika je verovatnoća da su bar troje od četvoro majstori?</p>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Najpre se iz tabele za \(\chi^2\) raspodelu sa \(32\) stepena slobode odredi verovatnoća da jedan igrač bude majstor, tj. \(p = P(X &gt; 36)\), gde je \(X \sim \chi^2_{32}\). Budući da su pokušaji četvoro igrača nezavisni i isti po raspodeli, broj majstora ima binomnu raspodelu sa parametrima \(4\) i \(p\). Traži se verovatnoća događaja \(Y \ge 3\), tj. \(P(Y=3)+P(Y=4)\).</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+    <p>Neka je \(X\) vreme preživljavanja jednog igrača, pa je \(X \sim \chi^2_{32}\). Igrač je majstor ako je \(X &gt; 36\). Iz tabele za \(\chi^2\) raspodelu sa \(32\) stepena slobode dobija se</p>
+    <p>\[
+      p = P(X &gt; 36) \approx 0{,}29.
+    \]</p>
+
+    <p>Neka je \(Y\) broj majstora među četvoro igrača. Zbog nezavisnosti pokušaja,</p>
+    <p>\[
+      Y \sim \mathrm{Bin}(4, p), \qquad p \approx 0{,}29.
+    \]</p>
+
+    <p>Verovatnoća da su bar troje majstori je</p>
+    <p>\[
+      P(Y \ge 3) = P(Y=3) + P(Y=4).
+    \]</p>
+
+    <p>Za \(Y=3\) važi</p>
+    <p>\[
+      P(Y=3) = \binom{4}{3} p^3 (1-p)^1
+      = 4 \cdot (0{,}29)^3 \cdot 0{,}71
+      \approx 0{,}0692.
+    \]</p>
+
+    <p>Za \(Y=4\) važi</p>
+    <p>\[
+      P(Y=4) = p^4 = (0{,}29)^4 \approx 0{,}0071.
+    \]</p>
+
+    <p>Dakle,</p>
+    <p>\[
+      P(Y \ge 3) \approx 0{,}0692 + 0{,}0071 = 0{,}0763.
+    \]</p>
+
+    <table>
+      <tr>
+        <th>Broj majstora</th>
+        <th>Verovatnoća</th>
+      </tr>
+      <tr>
+        <td>\(Y=3\)</td>
+        <td>\(\approx 0{,}0692\)</td>
+      </tr>
+      <tr>
+        <td>\(Y=4\)</td>
+        <td>\(\approx 0{,}0071\)</td>
+      </tr>
+      <tr>
+        <td>\(Y \ge 3\)</td>
+        <td>\(\approx 0{,}0763\)</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card napomena">
+    <h2>Napomena</h2>
+    <p>Rezultat zavisi od vrednosti \(p = P(X &gt; 36)\) očitane iz tabele za \(\chi^2_{32}\). Različita zaokruživanja ove vrednosti daju blago različitu konačnu verovatnoću, ali u svakom slučaju ona je približno \(0{,}076\), odnosno oko \(7{,}6\%\).</p>
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <p>\[
+      \boxed{P(Y \ge 3) \approx 0{,}076}
+    \]</p>
+  </div>
+
+  <footer>Mathbrotherhood Powered by Muse Glimmer 1.5</footer>
+
+</body>
+</html>
