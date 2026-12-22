@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matematičko rešenje | Mathbrotherhood</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: [
+          'script', 'noscript', 'style',
+          'textarea', 'pre', 'code'
+        ]
+      }
+    };
+  </script>
+
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 19px;
+    }
+
+    h1 {
+      color: #283e68;
+      font-size: 36px;
+    }
+
+    h2 {
+      color: #283e68;
+      margin-top: 0;
+      font-size: 25px;
+    }
+
+    .card {
+      padding: 22px 28px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border-left: 6px solid;
+      overflow-x: auto;
+    }
+
+    .zadatak {
+      background: #eef5ff;
+      border-color: #5278bc;
+    }
+
+    .ideja {
+      background: #f0edff;
+      border-color: #7161b5;
+    }
+
+    .resenje {
+      background: #edf9ee;
+      border-color: #398a50;
+    }
+
+    .napomena {
+      background: #fff0f0;
+      border-color: #c34b4b;
+    }
+
+    .odgovor {
+      background: #e1f4e5;
+      border-color: #207543;
+      color: #124c2a;
+    }
+
+    .odgovor h2 {
+      color: #14532d;
+    }
+
+    ul, ol {
+      padding-left: 26px;
+    }
+
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 20px auto;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 45px;
+      color: #7a8190;
+      font-size: 15px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 10px auto;
+        padding: 10px;
+        font-size: 17px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .card {
+        padding: 15px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Matematičko rešenje</h1>
+
+  <div class="card zadatak">
+    <h2>Zadatak</h2>
+    <p>Slučajne promenljive \(X\) i \(Y\) su nezavisne sa raspodelama:</p>
+    \[
+      X \sim N(4\mu,\,4\sigma^{2}), \qquad Y \sim N(2\mu,\,2\sigma^{2}).
+    \]
+    <p>Ako je</p>
+    \[
+      P(2X-Y \lt 30)=0.9418 \quad \text{i} \quad P(X-Y \gt 3)=0.2643,
+    \]
+    <p>odrediti \(P(|X-a| \gt 1)\), gde je \(a\) medijana za slučajnu promenljivu \(Z \sim U(-1,3)\).</p>
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Nezavisne normalne promenljive daju normalnu linearnu kombinaciju. Iz dve date verovatnoće dobijaju se dva kvantila standardne normalne raspodele, čime se određuju \(\mu\) i \(\sigma\). Medijana uniformne raspodele je sredina intervala.</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <p>Za \(Z \sim U(-1,3)\) medijana je</p>
+    \[
+      a=\frac{-1+3}{2}=1.
+    \]
+    <p>Dakle, treba odrediti \(P(|X-1| \gt 1)\).</p>
+
+    <p>Promenljiva \(2X-Y\) je normalna sa</p>
+    \[
+      \mathbb{E}(2X-Y)=2\cdot 4\mu-2\mu=6\mu,
+    \]
+    \[
+      \operatorname{Var}(2X-Y)=4\cdot 4\sigma^{2}+2\sigma^{2}=18\sigma^{2}.
+    \]
+    <p>Iz \(P(2X-Y \lt 30)=0.9418\) standardizacijom sledi</p>
+    \[
+      \Phi\!\left(\frac{30-6\mu}{3\sqrt{2}\,\sigma}\right)=0.9418.
+    \]
+    <p>Pošto je \(\Phi(1.57)=0.9418\), dobija se</p>
+    \[
+      \frac{30-6\mu}{3\sqrt{2}\,\sigma}=1.57. \tag{1}
+    \]
+
+    <p>Promenljiva \(X-Y\) je normalna sa</p>
+    \[
+      \mathbb{E}(X-Y)=4\mu-2\mu=2\mu, \qquad \operatorname{Var}(X-Y)=4\sigma^{2}+2\sigma^{2}=6\sigma^{2}.
+    \]
+    <p>Iz \(P(X-Y \gt 3)=0.2643\) sledi</p>
+    \[
+      1-\Phi\!\left(\frac{3-2\mu}{\sqrt{6}\,\sigma}\right)=0.2643,
+    \]
+    <p>odnosno</p>
+    \[
+      \Phi\!\left(\frac{3-2\mu}{\sqrt{6}\,\sigma}\right)=0.7357.
+    \]
+    <p>Pošto je \(\Phi(0.63)=0.7357\), dobija se</p>
+    \[
+      \frac{3-2\mu}{\sqrt{6}\,\sigma}=0.63. \tag{2}
+    \]
+
+    <p>Rešavanjem sistema (1) i (2) dobija se približno</p>
+    \[
+      \mu \approx -6.4764, \qquad \sigma \approx 10.3376.
+    \]
+    <p>Time je \(X\) normalna sa sredinom \(-25.9057\) i standardnim odstupanjem \(2\sigma \approx 20.6753\).</p>
+
+    <p>Sada je</p>
+    \[
+      P(|X-1| \gt 1)=P(X \lt 0 \text{ ili } X \gt 2)=1-P(0 \lt X \lt 2).
+    \]
+    <p>Standardizacijom,</p>
+    \[
+      P(0 \lt X \lt 2)=\Phi\!\left(\frac{2+25.9057}{20.6753}\right)-\Phi\!\left(\frac{25.9057}{20.6753}\right)
+      =\Phi(1.3497)-\Phi(1.2529)\approx 0.0166.
+    \]
+    <p>Stoga je</p>
+    \[
+      P(|X-1| \gt 1)\approx 1-0.0166=0.9834.
+    \]
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    \[
+      \boxed{0.9834}
+    \]
+  </div>
+
+  <footer>Mathbrotherhood Powered by Muse Glimmer 1.5</footer>
+
+</body>
+</html>
