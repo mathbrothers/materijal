@@ -144,12 +144,12 @@
     <h2>Zadatak 1. a)</h2>
     <p>Odrediti \(\lim_{n \to \infty} b_n\) i \(\lim_{n \to \infty} c_n\), ukoliko je</p>
     \[b_n=\frac{1}{\sqrt{n^2+\sqrt{n}}}+\frac{1}{\sqrt{n^2+\sqrt{n+1}}}+\cdots+\frac{1}{\sqrt{n^2+\sqrt{2n}}} \quad \text{i} \quad c_n=\left(\frac{n^2+3n+1}{n^2-2n+2}\right)^{2n}.\]
-    <p>U nizu \(b_n\) sabiralo se ukupno \(n+1\) članova, za \(k=n,n+1,\dots,2n\).</p>
+    <p>U izrazu za \(b_n\) ima ukupno \(n+1\) članova, za \(k=n,n+1,\dots,2n\).</p>
   </div>
 
   <div class="card ideja">
     <h2>Ideja</h2>
-    <p>Za \(b_n\) svi sabirci su bliski broju \(\frac1n\), a ima ih \(n+1\); primenišće se stisnuti kriterijum. Za \(c_n\) koristi se logaritam i činjenica \(\ln(1+t) \sim t\) za \(t \to 0\).</p>
+    <p>Za \(b_n\) svi sabirci su bliski broju \(\frac1n\), a ima ih \(n+1\); primenjuje se stisnuti kriterijum. Za \(c_n\) koristi se logaritam i činjenica \(\ln(1+t) \sim t\) za \(t \to 0\).</p>
   </div>
 
   <div class="card resenje">
@@ -158,7 +158,7 @@
     \[b_n=\sum_{k=n}^{2n} \frac{1}{\sqrt{n^2+\sqrt{k}}}.\]
     <p>Za svaki sabirak važi \(\sqrt{n} \leq \sqrt{k} \leq \sqrt{2n}\), pa je</p>
     \[\frac{1}{\sqrt{n^2+\sqrt{2n}}} \leq \frac{1}{\sqrt{n^2+\sqrt{k}}} \leq \frac{1}{\sqrt{n^2+\sqrt{n}}}.\]
-    <p>Sabiranjem \(n+1\) jednako veličih granica dobija se</p>
+    <p>Sabiranjem \(n+1\) donjih i gornjih granica dobija se</p>
     \[\frac{n+1}{\sqrt{n^2+\sqrt{2n}}} \leq b_n \leq \frac{n+1}{\sqrt{n^2+\sqrt{n}}}.\]
     <p>Deljenjem brojilaca i imenioca sa \(n\),</p>
     \[\frac{1+\frac1n}{\sqrt{1+\frac{\sqrt{2n}}{n^2}}} \leq b_n \leq \frac{1+\frac1n}{\sqrt{1+\frac{\sqrt{n}}{n^2}}}.\]
@@ -206,7 +206,7 @@
     \[a_{4m+1}=c_{4m+1}\longrightarrow e^{10}, \qquad a_{4m+3}=c_{4m+3}\longrightarrow e^{10}.\]
     <p>Za podniz \(n=4m+2\) važi \(\cos\frac{n\pi}{2}=-1\), pa je</p>
     \[a_{4m+2}=c_{4m+2}-b_{4m+2}\longrightarrow e^{10}-1.\]
-    <p>Svaki drugi podniz ima graničnu vrednost jednu od tri broja \(e^{10}-1,\ e^{10},\ e^{10}+1\), a svaka od njih se javlja kao granica odgovarajućeg podniza.</p>
+    <p>Svaka od ove tri vrednosti jeste granica odgovarajućeg podniza. Ako neki podniz konvergira, bar jedna od četiri klase ostataka modulo \(4\) javlja se beskonačno mnogo puta u njemu. Iz tih članova možemo izdvojiti podniz koji ima istu granicu kao konvergentni podniz, a po prethodnom računu ta granica mora biti jedna od tri navedene vrednosti. Zato drugih tačaka nagomilavanja nema.</p>
   </div>
 
   <div class="card odgovor">
@@ -222,57 +222,57 @@
 
   <div class="card ideja">
     <h2>Ideja</h2>
-    <p>Maklorenov polinom trećeg stepena je \(P_3(x)=f(0)+f'(0)x+\frac{f''(0)}{2!}x^2+\frac{f'''(0)}{3!}x^3+o(x^3)\). Izvode računaš detaljno, a za \(h\) prvo odredi razvoj \(f(x)-g(x)\), pa zatim primenišćeš razvoj \(\ln(1+u)=u-\frac{u^2}{2}+o(u^2)\) za \(u \to 0\).</p>
+    <p>Koristimo tablične Maklorenove razvoje oko nule, pa u njih uvrštavamo odgovarajuće izraze:</p>
+    \[\begin{aligned}
+    e^u&=1+u+\frac{u^2}{2}+\frac{u^3}{6}+o(u^3),\\
+    \sin u&=u-\frac{u^3}{6}+o(u^3),\\
+    \ln(1+u)&=u-\frac{u^2}{2}+o(u^2).
+    \end{aligned}\]
+    <p>Zadržavamo samo članove do trećeg stepena po \(x\).</p>
   </div>
 
   <div class="card resenje">
     <h2>Rešenje</h2>
     <p><strong>Funkcija \(f(x)=e^{x-\frac{x^2}{2}}\).</strong></p>
-    <p>Poznato je da \(\left(e^{u(x)}\right)'=u'(x)e^{u(x)}\). Ovde je \(u(x)=x-\frac{x^2}{2}\) i \(u'(x)=1-x\). Dakle</p>
-    \[f'(x)=(1-x)e^{x-\frac{x^2}{2}}.\]
-    <p>Izvodeći ponovo, prema pravilu proizvoda,</p>
-    \[f''(x)=-e^{x-\frac{x^2}{2}}+(1-x)^2 e^{x-\frac{x^2}{2}}=\left[-1+(1-x)^2\right]e^{x-\frac{x^2}{2}}.\]
-    <p>Izvodeći treći put,</p>
+    <p>U tablični razvoj eksponencijalne funkcije uvrstimo \(u=x-\frac{x^2}{2}\). Tada je</p>
+    \[u^2=x^2-x^3+O(x^4),\qquad u^3=x^3+O(x^4).\]
     \[\begin{aligned}
-      f'''(x) &= -2(1-x)e^{x-\frac{x^2}{2}}+\left[-1+(1-x)^2\right](1-x)e^{x-\frac{x^2}{2}} \\
-      &=\left[-2(1-x)-1+(1-x)^2+(1-x)\bigl(-1+(1-x)^2\bigr)\right]e^{x-\frac{x^2}{2}}.
+    f(x)&=1+\left(x-\frac{x^2}{2}\right)
+      +\frac{x^2-x^3}{2}+\frac{x^3}{6}+o(x^3)\\
+    &=1+x-\frac13x^3+o(x^3).
     \end{aligned}\]
-    <p>Vrednosti u nuli:</p>
-    \[f(0)=1, \qquad f'(0)=1, \qquad f''(0)=-1+1=0,\]
-    \[f'''(0)=-2-1+1+(1)(-1+1)=-2.\]
-    <p>Znači</p>
-    \[\boxed{P_3(f)(x)=1+x-\frac13x^3+o(x^3)}.\]
+    \[\boxed{P_3(f)(x)=1+x-\frac13x^3}.\]
+
     <p><strong>Funkcija \(g(x)=\sin(x^2+x)\).</strong></p>
-    <p>Poznato je da \(\bigl(\sin u(x)\bigr)'=u'(x)\cos u(x)\) i \(\bigl(\cos u(x)\bigr)'=-u'(x)\sin u(x)\). Ovde je \(u(x)=x^2+x\) i \(u'(x)=1+2x\). Dakle</p>
-    \[g'(x)=(1+2x)\cos(x^2+x).\]
-    <p>Izvodeći ponovo,</p>
-    \[g''(x)=2\cos(x^2+x)-(1+2x)^2\sin(x^2+x).\]
-    <p>Izvodeći treći put, prema pravilu proizvoda,</p>
+    <p>Uvrstimo \(u=x+x^2\). Kako je \(u^3=x^3+O(x^4)\), dobijamo</p>
     \[\begin{aligned}
-      g'''(x) &= -2(1+2x)\sin(x^2+x) \\
-      &\quad -2(1+2x)(1+2x)\sin(x^2+x) \\
-      &\quad -(1+2x)^3\cos(x^2+x) \\
-      &= -4(1+2x)\sin(x^2+x)-(1+2x)^3\cos(x^2+x).
+    g(x)&=x+x^2-\frac{x^3}{6}+o(x^3).
     \end{aligned}\]
-    <p>Vrednosti u nuli:</p>
-    \[g(0)=0, \qquad g'(0)=1, \qquad g''(0)=2, \qquad g'''(0)=-1.\]
-    <p>Znači</p>
-    \[\boxed{P_3(g)(x)=x+x^2-\frac16x^3+o(x^3)}.\]
+    \[\boxed{P_3(g)(x)=x+x^2-\frac16x^3}.\]
+
     <p><strong>Funkcija \(h(x)=\ln\bigl(f(x)-g(x)\bigr)\).</strong></p>
-    <p>Od ranije,</p>
+    <p>Oduzimanjem prethodnih razvoja dobijamo</p>
     \[\begin{aligned}
-      f(x)-g(x) &= \left(1+x-\frac13x^3+o(x^3)\right)-\left(x+x^2-\frac16x^3+o(x^3)\right) \\
-      &= 1-x^2-\frac16x^3+o(x^3).
+    f(x)-g(x)&=1+x-\frac13x^3-\left(x+x^2-\frac16x^3\right)+o(x^3)\\
+    &=1-x^2-\frac16x^3+o(x^3).
     \end{aligned}\]
-    <p>U okolini nule izraz \(f(x)-g(x)\) je blizak broju \(1\), pa je logaritam definisan. Označimo</p>
-    \[u=-x^2-\frac16x^3+o(x^3), \qquad f(x)-g(x)=1+u.\]
-    <p>Pošto je \(u \to 0\) za \(x \to 0\), važi \(\ln(1+u)=u-\frac{u^2}{2}+o(u^2)\). Ovde je \(u^2=x^4+o(x^3)\), pa član \(-\frac{u^2}{2}\) ne utiče na razvoj do trećeg stepena. Dakle</p>
-    \[\boxed{P_3(h)(x)=-x^2-\frac16x^3+o(x^3)}.\]
+    <p>Izraz pod logaritmom teži jedinici, pa je pozitivan u nekoj okolini nule. Stavimo</p>
+    \[u=-x^2-\frac16x^3+o(x^3).\]
+    <p>Ovde je \(u=O(x^2)\), pa je \(u^2=O(x^4)=o(x^3)\). Zbog toga kvadratni član u razvoju logaritma (kao i ostatak) ne utiče na polinom trećeg stepena:</p>
+    \[\begin{aligned}
+    h(x)&=\ln(1+u)=u-\frac{u^2}{2}+o(u^2)\\
+    &=-x^2-\frac16x^3+o(x^3).
+    \end{aligned}\]
+    \[\boxed{P_3(h)(x)=-x^2-\frac16x^3}.\]
   </div>
 
   <div class="card odgovor">
     <h2>Odgovor</h2>
-    <p>\(\boxed{P_3(f)(x)=1+x-\frac13x^3+o(x^3), \qquad P_3(g)(x)=x+x^2-\frac16x^3+o(x^3), \qquad P_3(h)(x)=-x^2-\frac16x^3+o(x^3)}\)</p>
+    \[\boxed{\begin{aligned}
+    P_3(f)(x)&=1+x-\frac13x^3,\\
+    P_3(g)(x)&=x+x^2-\frac16x^3,\\
+    P_3(h)(x)&=-x^2-\frac16x^3.
+    \end{aligned}}\]
   </div>
 
   <div class="card zadatak">
@@ -283,7 +283,7 @@
 
   <div class="card ideja">
     <h2>Ideja</h2>
-    <p>Sabiraj Maklorenove razvoj \(h(x)\) i \(x^2e^x\) do trećeg stepena, poništi članove drugog stepena i podeli sa \(x^3\).</p>
+    <p>Saberemo Maklorenove razvoje \(h(x)\) i \(x^2e^x\) do trećeg stepena, poništi članove drugog stepena i podeli sa \(x^3\).</p>
   </div>
 
   <div class="card resenje">
@@ -305,13 +305,13 @@
 
   <div class="card zadatak">
     <h2>Zadatak 3.</h2>
-    <p>Is Pitati tok i skicirati grafik funkcije</p>
+    <p>Ispitati tok i skicirati grafik funkcije</p>
     \[f(x)=\frac{1}{xe^x}.\]
   </div>
 
   <div class="card ideja">
     <h2>Ideja</h2>
-    <p>Pišemo \(f(x)=x^{-1}e^{-x}\) i izvode računamo detaljno pravalom proizvoda. Znakove \(f'\) i \(f''\) odredjuje se tabelom, a asimptote iz ponašanja funkcije pri \(x\to 0\) i \(x\to \pm\infty\).</p>
+    <p>Pišemo \(f(x)=x^{-1}e^{-x}\) i izvode računamo detaljno pravilom proizvoda. Znakove \(f'\) i \(f''\) određujemo tabelom, a asimptote iz ponašanja funkcije pri \(x\to 0\) i \(x\to \pm\infty\).</p>
   </div>
 
   <div class="card resenje">
@@ -329,14 +329,17 @@
     \[\lim_{x\to 0^+} f(x)=+\infty, \qquad \lim_{x\to 0^-} f(x)=-\infty.\]
     <p>Znači da je \(x=0\) vertikalna asimptota. Dalje,</p>
     \[\lim_{x\to +\infty}\frac{1}{xe^x}=0^+, \qquad \lim_{x\to -\infty}\frac{1}{xe^x}=-\infty.\]
-    <p>Znači da je \(y=0\) horizontalna asimptota za \(x\to +\infty\), a za \(x\to -\infty\) funkcija nema horizontalnu ni kosu asimptotu.</p>
+    <p>Znači da je \(y=0\) horizontalna asimptota za \(x\to +\infty\). Za \(x\to-\infty\) nema horizontalne asimptote, a nema ni kose jer koeficijent pravca nije konačan:</p>
+    \[\lim_{x\to-\infty}\frac{f(x)}{x}
+      =\lim_{t\to+\infty}\frac{e^t}{t^2}=+\infty\qquad(t=-x).\]
+    <p>Eksponencijalna funkcija raste brže od polinoma.</p>
     <p><strong>Prvi izvod.</strong> Pišemo \(f(x)=x^{-1}e^{-x}\). Derivirajući proizvod,</p>
     \[\begin{aligned}
       f'(x) &= -x^{-2}e^{-x}+x^{-1}\bigl(-e^{-x}\bigr) \\
       &= -\left(\frac{1}{x^2}+\frac{1}{x}\right)e^{-x} \\
       &= -\frac{1+x}{x^2}\,e^{-x}.
     \end{aligned}\]
-    <p>Pošto je \(x^2\gt 0\) i \(e^{-x}\gt 0\), znak od \(f'\) odreduje znak od \(-(1+x)\). Stacionarna tačka je \(x=-1\).</p>
+    <p>Pošto je \(x^2\gt 0\) i \(e^{-x}\gt 0\), znak od \(f'\) određuje znak od \(-(1+x)\). Stacionarna tačka je \(x=-1\).</p>
     \[\begin{array}{c|c|c}
       \text{interval} & x\lt -1 & -1\lt x\lt 0 \\ \hline
       f'(x) & + & - \\
@@ -357,7 +360,7 @@
       f''(x) &= -\Bigl[ x^{-2}e^{-x} -2(1+x)x^{-3}e^{-x} -(1+x)x^{-2}e^{-x}\Bigr] \\
       &= -e^{-x}\left[\frac{1}{x^2}-\frac{2(1+x)}{x^3}-\frac{1+x}{x^2}\right].
     \end{aligned}\]
-    <p>Navodeći na zajednički imenilac \(x^3\),</p>
+    <p>Svođenjem na zajednički imenilac \(x^3\),</p>
     \[\begin{aligned}
       f''(x) &= -e^{-x}\cdot\frac{x-2(1+x)-(1+x)x}{x^3} \\
       &= -e^{-x}\cdot\frac{-x^2-2x-2}{x^3} \\
@@ -366,7 +369,7 @@
     <p>Pošto je \(x^2+2x+2=(x+1)^2+1\gt 0\) i \(e^{-x}\gt 0\), znak od \(f''\) je isti kao znak od \(x^3\), tj. kao znak od \(x\).</p>
     <p>Znači</p>
     \[f''(x)\lt 0 \quad \text{za } x\lt 0, \qquad f''(x)\gt 0 \quad \text{za } x\gt 0.\]
-    <p>Funkcija je konkavna na \((-\infty,0)\) i konveksna na \((0,\infty)\), prema konvenciji da se konveksnost tumači kao udubljenje naviše. Drugi izvod nikada ne menja znak u tački koja pripada domenu, pa funkcija nema tačke preinfleksije.</p>
+    <p>Funkcija je konkavna na \((-\infty,0)\) i konveksna na \((0,\infty)\), prema konvenciji da se konveksnost tumači kao udubljenje naviše. Drugi izvod nikada ne menja znak u tački koja pripada domenu, pa funkcija nema tačke prevoja.</p>
     <p><strong>Grafik.</strong> Na desnoj grani \(x\gt 0\) grafik dolazi sa \(+\infty\) pri \(x\to 0^+\), prolazi kroz \((1,e^{-1})\) i konveksno opada ka horizontalnoj asimptoti \(y=0\). Na levoj grani \(x\lt 0\) grafik raste od \(-\infty\) do lokalnog maksimuma \((-1,-e)\), pa opada ka \(-\infty\) pri \(x\to 0^-\).</p>
 
     <svg viewBox="0 0 800 520" role="img" aria-label="Skica grafa funkcije f(x)=1/(x e^x)">
