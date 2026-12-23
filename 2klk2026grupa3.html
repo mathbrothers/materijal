@@ -235,7 +235,7 @@
     <h2>Rešenje</h2>
     <p><strong>Funkcija \(f(x)=e^{x-\frac{x^2}{2}}\).</strong></p>
     <p>U tablični razvoj eksponencijalne funkcije uvrstimo \(u=x-\frac{x^2}{2}\). Tada je</p>
-    \[u^2=x^2-x^3+O(x^4),\qquad u^3=x^3+O(x^4).\]
+    \[u^2=x^2-x^3+o(x^3),\qquad u^3=x^3+o(x^3).\]
     \[\begin{aligned}
     f(x)&=1+\left(x-\frac{x^2}{2}\right)
       +\frac{x^2-x^3}{2}+\frac{x^3}{6}+o(x^3)\\
@@ -244,7 +244,7 @@
     \[\boxed{P_3(f)(x)=1+x-\frac13x^3}.\]
 
     <p><strong>Funkcija \(g(x)=\sin(x^2+x)\).</strong></p>
-    <p>Uvrstimo \(u=x+x^2\). Kako je \(u^3=x^3+O(x^4)\), dobijamo</p>
+    <p>Uvrstimo \(u=x+x^2\). Kako je \(u^3=x^3+o(x^3)\), dobijamo</p>
     \[\begin{aligned}
     g(x)&=x+x^2-\frac{x^3}{6}+o(x^3).
     \end{aligned}\]
@@ -258,7 +258,7 @@
     \end{aligned}\]
     <p>Izraz pod logaritmom teži jedinici, pa je pozitivan u nekoj okolini nule. Stavimo</p>
     \[u=-x^2-\frac16x^3+o(x^3).\]
-    <p>Ovde je \(u=O(x^2)\), pa je \(u^2=O(x^4)=o(x^3)\). Zbog toga kvadratni član u razvoju logaritma (kao i ostatak) ne utiče na polinom trećeg stepena:</p>
+    <p>Ovde je \(u=-x^2+o(x^2)\), pa je \(u^2=x^4+o(x^4)=o(x^3)\). Zbog toga kvadratni član u razvoju logaritma (kao i ostatak) ne utiče na polinom trećeg stepena:</p>
     \[\begin{aligned}
     h(x)&=\ln(1+u)=u-\frac{u^2}{2}+o(u^2)\\
     &=-x^2-\frac16x^3+o(x^3).
