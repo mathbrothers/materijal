@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matematičko rešenje | Mathbrotherhood</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: [
+          'script', 'noscript', 'style',
+          'textarea', 'pre', 'code'
+        ]
+      }
+    };
+  </script>
+
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #fafafa;
+      color: #202838;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 19px;
+    }
+
+    h1 {
+      color: #283e68;
+      font-size: 36px;
+    }
+
+    h2 {
+      color: #283e68;
+      margin-top: 0;
+      font-size: 25px;
+    }
+
+    .card {
+      padding: 22px 28px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border-left: 6px solid;
+      overflow-x: auto;
+    }
+
+    .zadatak {
+      background: #eef5ff;
+      border-color: #5278bc;
+    }
+
+    .ideja {
+      background: #f0edff;
+      border-color: #7161b5;
+    }
+
+    .resenje {
+      background: #edf9ee;
+      border-color: #398a50;
+    }
+
+    .napomena {
+      background: #fff0f0;
+      border-color: #c34b4b;
+    }
+
+    .odgovor {
+      background: #e1f4e5;
+      border-color: #207543;
+      color: #124c2a;
+    }
+
+    .odgovor h2 {
+      color: #14532d;
+    }
+
+    ul, ol {
+      padding-left: 26px;
+    }
+
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 0;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 20px auto;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 45px;
+      color: #7a8190;
+      font-size: 15px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 10px auto;
+        padding: 10px;
+        font-size: 17px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .card {
+        padding: 15px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Matematičko rešenje</h1>
+
+  <div class="card zadatak">
+    <h2>Zadatak</h2>
+    <p>3. Ispitati tok i skicirati grafik funkcije</p>
+    \[ f(x) = \frac{(\ln x)^2 - 2\ln x}{x}. \]
+  </div>
+
+  <div class="card ideja">
+    <h2>Ideja</h2>
+    <p>Uvođenjem oznake \(t = \ln x\) brojilac se svodi na kvadratni polinom \(t^2 - 2t\), pa se lako određuju nule, znak i ekstremi. Izvod se računa pravilom količnika, a drugi izvod daje tačke prevoja.</p>
+    <p>Asimptote se određuju graničnim vrednostima. Pri \(x \to 0^+\) dobija se oblik \(\frac{+\infty}{0}\), pa se zaključuje iz znakova brojioca i imenioca. Pri \(x \to +\infty\) javlja se neizvesna forma \(\frac{\infty}{\infty}\), pa se primenjuje L'Hôpitalovo pravilo.</p>
+  </div>
+
+  <div class="card resenje">
+    <h2>Rešenje</h2>
+
+    <h3>1. Domen</h3>
+    <p>Logaritam je definisan za \(x \gt 0\), a imenilac takođe zahteva \(x \neq 0\). Dakle,</p>
+    \[ D_f = (0, +\infty). \]
+
+    <h3>2. Nule i znak funkcije</h3>
+    <p>Za \(x \gt 0\) jednakost \(f(x) = 0\) znači da je brojilac jednak nuli. Stavljajući \(t = \ln x\),</p>
+    \[ t^2 - 2t = t(t-2) = 0, \]
+    pa je \(t = 0\) ili \(t = 2\). Nule funkcije su</p>
+    \[ x_1 = 1, \qquad x_2 = e^2. \]
+    <p>Imenilac je pozitivan na celom domenu, pa znak funkcije određuje izraz \((\ln x)(\ln x - 2)\).</p>
+    <ul>
+      <li>Za \(0 \lt x \lt 1\) je \(\ln x \lt 0\), pa je \((\ln x)(\ln x - 2) \gt 0\). Dakle, \(f(x) \gt 0\).</li>
+      <li>Za \(1 \lt x \lt e^2\) je \(0 \lt \ln x \lt 2\), pa je \((\ln x)(\ln x - 2) \lt 0\). Dakle, \(f(x) \lt 0\).</li>
+      <li>Za \(x \gt e^2\) je \(\ln x \gt 2\), pa je \((\ln x)(\ln x - 2) \gt 0\). Dakle, \(f(x) \gt 0\).</li>
+    </ul>
+
+    <h3>3. Parnost</h3>
+    <p>Domen \((0, +\infty)\) nije simetričan u odnosu na nulu, pa je vrednost \(f(-x)\) nedefinisana za \(x \gt 0\). Funkcija nije ni parna ni neparna.</p>
+
+    <h3>4. Asimptote</h3>
+    <p><strong>Vertikalna asimptota.</strong> Pri \(x \to 0^+\) imamo \(\ln x \to -\infty\), pa je</p>
+    \[ (\ln x)^2 - 2\ln x \to +\infty, \]
+    dok je \(x \to 0^+\). Dakle, javlja se oblik \(\frac{+\infty}{0}\) sa pozitivnim imeniocem:</p>
+    \[ \lim_{x \to 0^+} f(x) = \lim_{x \to 0^+} \frac{(\ln x)^2 - 2\ln x}{x} = +\infty. \]
+    <p>Ovo nije neizvesna forma \(\frac{\infty}{\infty}\) niti \(\frac{0}{0}\), pa se ovde ne primenjuje L'Hôpitalovo pravilo. Prava \(x = 0\) je vertikalna asimptota grafa.</p>
+
+    <p><strong>Horizontalna asimptota.</strong> Pri \(x \to +\infty\), kako \(\ln x \to +\infty\), i brojilac i imenilac teže beskonačnosti, pa je</p>
+    \[ \lim_{x \to +\infty} f(x) = \lim_{x \to +\infty} \frac{(\ln x)^2 - 2\ln x}{x} \quad \left(\frac{\infty}{\infty}\right). \]
+    <p>Primenjujemo L'Hôpitalovo pravilo. Izvod brojioca je</p>
+    \[ \frac{d}{dx}\left((\ln x)^2 - 2\ln x\right) = (2\ln x - 2)\cdot\frac{1}{x}. \]
+    <p>Dobija se ponovo neizvesna forma \(\frac{\infty}{\infty}\):</p>
+    \[ \lim_{x \to +\infty} f(x) = \lim_{x \to +\infty} \frac{(2\ln x - 2)\cdot\frac{1}{x}}{1} = \lim_{x \to +\infty} \frac{2\ln x - 2}{x}. \]
+    <p>Primenjujemo L'Hôpitalovo pravilo drugi put:</p>
+    \[ \lim_{x \to +\infty} f(x) = \lim_{x \to +\infty} \frac{\frac{2}{x}}{1} = \lim_{x \to +\infty} \frac{2}{x} = 0. \]
+    <p>Stoga je prava \(y = 0\) horizontalna asimptota grafa. Pošto je funkcija pozitivna za \(x \gt e^2\), grafikon joj prilazi odozgo.</p>
+
+    <h3>5. Izvod i monotonost</h3>
+    <p>Neka je \(L = \ln x\). Tada je \(N(x) = L^2 - 2L\) i \(N'(x) = \frac{2(L-1)}{x}\). Pravilo količnika daje</p>
+    \[ f'(x) = \frac{N'(x)x - N(x)}{x^2} = \frac{-(\ln x)^2 + 4\ln x - 2}{x^2}. \]
+    <p>Kritične tačke zadovoljavaju</p>
+    \[ (\ln x)^2 - 4\ln x + 2 = 0, \]
+    pa je \(\ln x = 2 \pm \sqrt{2}\). Dakle,</p>
+    \[ a = e^{2-\sqrt{2}} \approx 1.80, \qquad b = e^{2+\sqrt{2}} \approx 30.38. \]
+    <p>Pošto je \(x^2 \gt 0\) na domenu, znak izvoda određuje kvadratna funkcija od \(\ln x\):</p>
+    <ul>
+      <li>\(f'(x) \lt 0\) za \(0 \lt x \lt a\): funkcija strogo opada.</li>
+      <li>\(f'(x) \gt 0\) za \(a \lt x \lt b\): funkcija strogo raste.</li>
+      <li>\(f'(x) \lt 0\) za \(x \gt b\): funkcija strogo opada.</li>
+    </ul>
+    <p>Tačka \(x = a\) je lokalni minimum, a tačka \(x = b\) je lokalni maksimum:</p>
+    \[ f(a) = \frac{2 - 2\sqrt{2}}{e^{2-\sqrt{2}}} \approx -0.46, \]
+    \[ f(b) = \frac{2 + 2\sqrt{2}}{e^{2+\sqrt{2}}} \approx 0.159. \]
+
+    <h3>6. Drugi izvod i uvijenost</h3>
+    <p>Računanje drugog izvoda daje</p>
+    \[ f''(x) = \frac{2(\ln x - 1)(\ln x - 4)}{x^3}. \]
+    <p>Tačke prevoja su \(x = e\) i \(x = e^4\), sa vrednostima</p>
+    \[ f(e) = -\frac{1}{e} \approx -0.368, \qquad f(e^4) = \frac{8}{e^4} \approx 0.147. \]
+    <ul>
+      <li>\(f''(x) \gt 0\) za \(0 \lt x \lt e\): grafik je uvijen naviše.</li>
+      <li>\(f''(x) \lt 0\) za \(e \lt x \lt e^4\): grafik je uvijen naniže.</li>
+      <li>\(f''(x) \gt 0\) za \(x \gt e^4\): grafik je uvijen naviše.</li>
+    </ul>
+
+    <h3>7. Grafika</h3>
+    <p>Grafikon dolazi sa vertikalne asimptote \(x = 0\) odozgo, prolazi kroz \((1, 0)\), dostiže lokalni minimum u tački \((e^{2-\sqrt{2}}, f(e^{2-\sqrt{2}}))\), raste, preseca osu \(x\) u tački \((e^2, 0)\), dostiže lokalni maksimum u tački \((e^{2+\sqrt{2}}, f(e^{2+\sqrt{2}}))\) i zatim polako opada ka horizontalnoj asimptoti \(y = 0\).</p>
+
+    <svg viewBox="0 0 900 430" role="img" aria-label="Grafikon funkcije">
+      <rect x="0" y="0" width="900" height="430" fill="#ffffff"></rect>
+      <line x1="80" y1="30" x2="80" y2="400" stroke="#283e68" stroke-width="2.5"></line>
+      <line x1="50" y1="300" x2="875" y2="300" stroke="#283e68" stroke-width="2.5"></line>
+
+      <line x1="80" y1="30" x2="80" y2="400" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 6"></line>
+      <line x1="50" y1="300" x2="875" y2="300" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 6"></line>
+
+      <polyline points="88.8,60 91.3,251 92.5,300 102.5,392 114,374 130,343 172.4,300 205,286 330,270 459.8,268 762.5,271 830,272" fill="none" stroke="#207543" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+
+      <circle cx="92.5" cy="300" r="4.5" fill="#283e68"></circle>
+      <circle cx="102.5" cy="392" r="4.5" fill="#207543"></circle>
+      <circle cx="172.4" cy="300" r="4.5" fill="#283e68"></circle>
+      <circle cx="114" cy="374" r="4.5" fill="#7161b5"></circle>
+      <circle cx="459.8" cy="268" r="4.5" fill="#207543"></circle>
+      <circle cx="762.5" cy="271" r="4.5" fill="#7161b5"></circle>
+
+      <text x="68" y="45" font-family="Georgia, serif" font-size="18" fill="#c0392b">x = 0</text>
+      <text x="840" y="288" font-family="Georgia, serif" font-size="18" fill="#c0392b">y = 0</text>
+      <text x="98" y="320" font-family="Georgia, serif" font-size="17" fill="#283e68">(1, 0)</text>
+      <text x="82" y="415" font-family="Georgia, serif" font-size="16" fill="#207543">minimum</text>
+      <text x="180" y="320" font-family="Georgia, serif" font-size="17" fill="#283e68">(e², 0)</text>
+      <text x="468" y="260" font-family="Georgia, serif" font-size="16" fill="#207543">maksimum</text>
+      <text x="95" y="365" font-family="Georgia, serif" font-size="15" fill="#7161b5">(e, f(e))</text>
+      <text x="668" y="262" font-family="Georgia, serif" font-size="15" fill="#7161b5">(e⁴, f(e⁴))</text>
+      <text x="830" y="395" font-family="Georgia, serif" font-size="16" fill="#283e68">x</text>
+      <text x="48" y="50" font-family="Georgia, serif" font-size="16" fill="#283e68">y</text>
+    </svg>
+
+  </div>
+
+  <div class="card napomena">
+    <h2>Napomena</h2>
+    <p>Pri \(x \to 0^+\) oblik je \(\frac{+\infty}{0}\), a ne neizvesna forma, pa se L'Hôpitalovo pravilo ovde ne primenjuje. Ekstremi nisu u nulama funkcije \(x = 1\) i \(x = e^2\), već u tačkama \(x = e^{2-\sqrt{2}}\) i \(x = e^{2+\sqrt{2}}\).</p>
+  </div>
+
+  <div class="card odgovor">
+    <h2>Odgovor</h2>
+    <p>Domen je \(D_f = (0, +\infty)\). Nule su \(x = 1\) i \(x = e^2\). Vertikalna asimptota je \(x = 0\), a horizontalna je \(y = 0\). Funkcija opada na \((0, e^{2-\sqrt{2}})\), raste na \((e^{2-\sqrt{2}}, e^{2+\sqrt{2}})\) i opada na \((e^{2+\sqrt{2}}, +\infty)\). Tačke prevoja su \(x = e\) i \(x = e^4\).</p>
+    <p>\(\boxed{f(x) = \dfrac{(\ln x)^2 - 2\ln x}{x}, \quad D_f = (0, +\infty)}\)</p>
+  </div>
+
+  <footer>Mathbrotherhood Powered by Muse Glimmer 1.5</footer>
+
+</body>
+</html>
